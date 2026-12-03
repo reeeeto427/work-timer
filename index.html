@@ -1,0 +1,2325 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="作業タイマー" />
+  <title>作業時間トラッカー | Work Timer</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border-card: rgba(226, 232, 240, 0.9);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --accent-soft-text: #4338ca;
+    }
+    body[data-theme="dark"] {
+      --bg-page: #0f172a;
+      --bg-card: #1e293b;
+      --bg-subtle: #334155;
+      --border-card: rgba(71, 85, 105, 0.7);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.2);
+      --accent-soft-text: #a5b4fc;
+    }
+    body[data-theme="warm"] {
+      --bg-page: #faf6f0;
+      --bg-card: #fffdf9;
+      --bg-subtle: #f3ece1;
+      --border-card: rgba(214, 200, 180, 0.8);
+      --text-main: #2d241e;
+      --text-muted: #7c6d60;
+      --accent: #c2410c;
+      --accent-hover: #9a3412;
+      --accent-soft: #ffedd5;
+      --accent-soft-text: #9a3412;
+    }
+    body[data-theme="mint"] {
+      --bg-page: #f0fdf4;
+      --bg-card: #ffffff;
+      --bg-subtle: #dcfce7;
+      --border-card: rgba(187, 247, 208, 0.9);
+      --text-main: #064e3b;
+      --text-muted: #4b7a6b;
+      --accent: #059669;
+      --accent-hover: #047857;
+      --accent-soft: #d1fae5;
+      --accent-soft-text: #065f46;
+    }
+    body[data-theme="neon"] {
+      --bg-page: #05050a;
+      --bg-card: #0c0e17;
+      --bg-subtle: #15192b;
+      --border-card: rgba(0, 245, 212, 0.35);
+      --text-main: #f0fdfa;
+      --text-muted: #8be9fd;
+      --accent: #00f5d4;
+      --accent-hover: #00d9bc;
+      --accent-soft: rgba(255, 42, 133, 0.18);
+      --accent-soft-text: #ff5ca8;
+    }
+    body[data-theme="sakura"] {
+      --bg-page: #fff1f5;
+      --bg-card: #ffffff;
+      --bg-subtle: #ffe4ec;
+      --border-card: rgba(251, 207, 232, 0.9);
+      --text-main: #4c0519;
+      --text-muted: #9f1239;
+      --accent: #e11d48;
+      --accent-hover: #be123c;
+      --accent-soft: #ffe4e6;
+      --accent-soft-text: #be123c;
+    }
+    body[data-theme="ocean"] {
+      --bg-page: #071324;
+      --bg-card: #0d1f38;
+      --bg-subtle: #152e4f;
+      --border-card: rgba(56, 189, 248, 0.25);
+      --text-main: #e0f2fe;
+      --text-muted: #7dd3fc;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-soft: rgba(14, 165, 233, 0.2);
+      --accent-soft-text: #38bdf8;
+    }
+    body[data-theme="retro"] {
+      --bg-page: #e8ebd5;
+      --bg-card: #f4f6e8;
+      --bg-subtle: #d6dcb8;
+      --border-card: rgba(101, 117, 67, 0.45);
+      --text-main: #1f2a13;
+      --text-muted: #4b5d33;
+      --accent: #3f6212;
+      --accent-hover: #365314;
+      --accent-soft: #d9e6b8;
+      --accent-soft-text: #365314;
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .theme-accent-bg {
+      background-color: var(--accent) !important;
+      color: #ffffff;
+    }
+    .theme-accent-bg:hover {
+      background-color: var(--accent-hover) !important;
+    }
+    body[data-theme="neon"] .theme-accent-bg {
+      color: #05050a !important;
+      box-shadow: 0 0 18px rgba(0, 245, 212, 0.45);
+    }
+    body[data-theme="neon"] #timer-display {
+      color: #00f5d4 !important;
+      text-shadow: 0 0 18px rgba(0, 245, 212, 0.45), 0 0 36px rgba(255, 42, 133, 0.2);
+    }
+    body[data-theme="neon"] section,
+    body[data-theme="neon"] .bg-white {
+      box-shadow: 0 0 0 1px rgba(0, 245, 212, 0.18), 0 8px 24px rgba(0, 0, 0, 0.65);
+    }
+    body[data-theme="dark"] .bg-white,
+    body[data-theme="neon"] .bg-white,
+    body[data-theme="ocean"] .bg-white {
+      background-color: var(--bg-card) !important;
+      color: var(--text-main);
+    }
+    body[data-theme="dark"] .bg-slate-50,
+    body[data-theme="dark"] .bg-slate-50\/50,
+    body[data-theme="dark"] .bg-slate-50\/60,
+    body[data-theme="dark"] .bg-slate-100,
+    body[data-theme="neon"] .bg-slate-50,
+    body[data-theme="neon"] .bg-slate-50\/50,
+    body[data-theme="neon"] .bg-slate-50\/60,
+    body[data-theme="neon"] .bg-slate-100,
+    body[data-theme="ocean"] .bg-slate-50,
+    body[data-theme="ocean"] .bg-slate-50\/50,
+    body[data-theme="ocean"] .bg-slate-50\/60,
+    body[data-theme="ocean"] .bg-slate-100 {
+      background-color: var(--bg-subtle) !important;
+    }
+    body[data-theme="dark"] .text-slate-900,
+    body[data-theme="dark"] .text-slate-800,
+    body[data-theme="dark"] .text-slate-700,
+    body[data-theme="neon"] .text-slate-900,
+    body[data-theme="neon"] .text-slate-800,
+    body[data-theme="neon"] .text-slate-700,
+    body[data-theme="ocean"] .text-slate-900,
+    body[data-theme="ocean"] .text-slate-800,
+    body[data-theme="ocean"] .text-slate-700 {
+      color: var(--text-main) !important;
+    }
+    body[data-theme="dark"] .text-slate-500,
+    body[data-theme="dark"] .text-slate-600,
+    body[data-theme="dark"] .text-slate-400,
+    body[data-theme="neon"] .text-slate-500,
+    body[data-theme="neon"] .text-slate-600,
+    body[data-theme="neon"] .text-slate-400,
+    body[data-theme="ocean"] .text-slate-500,
+    body[data-theme="ocean"] .text-slate-600,
+    body[data-theme="ocean"] .text-slate-400 {
+      color: var(--text-muted) !important;
+    }
+    body[data-theme="dark"] .border-slate-200,
+    body[data-theme="dark"] .border-slate-200\/80,
+    body[data-theme="dark"] .border-slate-100,
+    body[data-theme="neon"] .border-slate-200,
+    body[data-theme="neon"] .border-slate-200\/80,
+    body[data-theme="neon"] .border-slate-100,
+    body[data-theme="ocean"] .border-slate-200,
+    body[data-theme="ocean"] .border-slate-200\/80,
+    body[data-theme="ocean"] .border-slate-100 {
+      border-color: var(--border-card) !important;
+    }
+    body[data-theme="dark"] input,
+    body[data-theme="dark"] select,
+    body[data-theme="neon"] input,
+    body[data-theme="neon"] select,
+    body[data-theme="ocean"] input,
+    body[data-theme="ocean"] select {
+      background-color: var(--bg-page) !important;
+      color: var(--text-main) !important;
+      border-color: var(--border-card) !important;
+    }
+    .timeline-box {
+      background-color: var(--bg-subtle);
+    }
+    .timeline-hour-line {
+      border-top: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .timeline-hour-label {
+      background-color: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+    body[data-theme="dark"] .timeline-hour-label,
+    body[data-theme="ocean"] .timeline-hour-label {
+      color: #cbd5e1 !important;
+    }
+    body[data-theme="neon"] .timeline-hour-label {
+      color: #67e8f9 !important;
+    }
+    body[data-theme="dark"] .timeline-hour-line,
+    body[data-theme="ocean"] .timeline-hour-line {
+      border-top-color: rgba(148, 163, 184, 0.2) !important;
+    }
+    body[data-theme="neon"] .timeline-hour-line {
+      border-top-color: rgba(0, 245, 212, 0.16) !important;
+    }
+    .cal-cell {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-card);
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .cal-cell:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .cal-cell-today {
+      box-shadow: inset 0 0 0 1.5px var(--accent);
+    }
+    @keyframes partner-float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .partner-float {
+      animation: partner-float 2.6s ease-in-out infinite;
+    }
+    .font-mono-timer {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .tab-active {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl theme-accent-bg flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="13" r="8"></circle>
+            <path d="M12 9v4l2.5 2.5"></path>
+            <path d="M9 2h6"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">作業時間トラッカー</h1>
+          <p class="text-xs sm:text-sm text-slate-500">カテゴリ別に作業時間を記録・集計</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-open-sync" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition" title="PC・スマホ同期設定">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+          <span id="sync-label">☁️ 同期設定</span>
+        </button>
+        <select id="theme-select" class="px-2.5 py-2 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 focus:outline-none" title="デザインテーマ">
+          <option value="light">🎨 標準（ライト）</option>
+          <option value="neon">⚡ 黒×ネオン</option>
+          <option value="dark">🌙 ダーク</option>
+          <option value="ocean">🌊 オーシャン</option>
+          <option value="warm">📓 手帳（ウォーム）</option>
+          <option value="mint">🌿 ミント</option>
+          <option value="sakura">🌸 さくら</option>
+          <option value="retro">🕹️ レトロ</option>
+        </select>
+        <button id="btn-sound-toggle" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition" title="通知音のオン/オフ">
+          <span id="sound-icon">🔔</span>
+          <span id="sound-label">通知音 ON</span>
+        </button>
+        <button id="btn-open-manual" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+          <span>＋ 手動で記録</span>
+        </button>
+        <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-slate-900 text-white hover:bg-slate-800 transition">
+          <span>CSV出力</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left: Timer Card -->
+      <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 flex flex-col justify-between space-y-6">
+        <!-- Mode Switcher & Status -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="inline-flex p-1 rounded-xl bg-slate-100" role="tablist">
+            <button id="mode-stopwatch" type="button" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition tab-active">ストップウォッチ</button>
+            <button id="mode-pomodoro" type="button" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition">ポモドーロ</button>
+          </div>
+
+          <div id="pomodoro-settings" class="hidden items-center gap-2 text-xs text-slate-600">
+            <label class="flex items-center gap-1">
+              <span>作業</span>
+              <input id="pomo-work-min" type="number" min="1" max="120" value="25" class="w-12 px-1.5 py-1 rounded border border-slate-200 text-center font-medium" />
+              <span>分</span>
+            </label>
+            <label class="flex items-center gap-1">
+              <span>休憩</span>
+              <input id="pomo-break-min" type="number" min="1" max="60" value="5" class="w-12 px-1.5 py-1 rounded border border-slate-200 text-center font-medium" />
+              <span>分</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Timer Display -->
+        <div class="text-center py-4 sm:py-6 space-y-2">
+          <div id="timer-phase-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+            <span id="status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span id="status-text">待機中</span>
+          </div>
+          <div id="timer-display" class="font-mono-timer text-5xl sm:text-6xl font-bold tracking-tight text-slate-900 py-2">
+            00:00:00
+          </div>
+          <p id="active-task-preview" class="text-xs sm:text-sm text-slate-500 min-h-[1.25rem]">カテゴリを選んでスタートしてください</p>
+        </div>
+
+        <!-- Category & Memo Inputs -->
+        <div class="space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-semibold uppercase tracking-wider text-slate-500">作業カテゴリ</label>
+              <div class="flex items-center gap-3">
+                <button id="btn-manage-cats" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-800">カテゴリ編集</button>
+                <button id="btn-open-cat-modal" type="button" class="text-xs font-medium text-indigo-600 hover:text-indigo-700">＋ カテゴリ追加</button>
+              </div>
+            </div>
+            <div id="category-pills" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div>
+            <label for="task-memo" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">作業メモ（任意）</label>
+            <input id="task-memo" type="text" placeholder="例：○○の台本作成、サムネ調整、リサーチなど" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition" />
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <button id="btn-start-pause" type="button" class="flex-1 min-w-[140px] py-3 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+            <span id="start-pause-label">スタート</span>
+          </button>
+          <button id="btn-finish" type="button" disabled class="py-3 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-semibold text-sm transition">
+            完了して記録
+          </button>
+          <button id="btn-reset" type="button" disabled class="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-50 text-slate-700 font-medium text-sm transition">
+            リセット
+          </button>
+        </div>
+      </section>
+
+      <!-- Right: Summary & Chart -->
+      <section class="lg:col-span-5 flex flex-col gap-6">
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">
+            <p class="text-xs font-medium text-slate-500">今日の合計</p>
+            <p id="kpi-today-total" class="text-2xl font-bold text-slate-900 mt-1 font-mono-timer">0時間00分</p>
+            <p id="kpi-today-count" class="text-xs text-slate-400 mt-1">0件の記録</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">
+            <p id="kpi-selected-label" class="text-xs font-medium text-slate-500">選択日の合計</p>
+            <p id="kpi-period-total" class="text-2xl font-bold text-slate-900 mt-1 font-mono-timer">0時間00分</p>
+            <p id="kpi-top-cat" class="text-xs text-slate-400 mt-1 truncate">最多: -</p>
+          </div>
+        </div>
+
+        <!-- Timeline & Monthly Card -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex-1 flex flex-col space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex p-1 rounded-xl bg-slate-100" role="tablist">
+              <button id="view-day" type="button" class="px-3 py-1 rounded-lg text-xs font-medium transition tab-active">1日タイムライン</button>
+              <button id="view-month" type="button" class="px-3 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition">月間（マンスリー）</button>
+            </div>
+
+            <!-- Day Controls -->
+            <div id="day-controls" class="flex items-center gap-1">
+              <button id="btn-prev-day" type="button" class="px-2 py-1 rounded-lg text-xs font-medium bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100 transition" title="前日">&lt;</button>
+              <input id="timeline-date" type="date" class="text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-slate-700 focus:outline-none" />
+              <button id="btn-next-day" type="button" class="px-2 py-1 rounded-lg text-xs font-medium bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100 transition" title="翌日">&gt;</button>
+              <button id="btn-today-day" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">今日</button>
+            </div>
+
+            <!-- Month Controls -->
+            <div id="month-controls" class="hidden items-center gap-1">
+              <button id="btn-prev-month" type="button" class="px-2 py-1 rounded-lg text-xs font-medium bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100 transition" title="前月">&lt;</button>
+              <input id="timeline-month" type="month" class="text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-slate-700 focus:outline-none" />
+              <button id="btn-next-month" type="button" class="px-2 py-1 rounded-lg text-xs font-medium bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100 transition" title="翌月">&gt;</button>
+              <button id="btn-this-month" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">今月</button>
+            </div>
+          </div>
+
+          <!-- Category breakdown bar (shared by Day & Month) -->
+          <div id="day-category-bar" class="space-y-1.5 hidden">
+            <div id="day-stacked-bar" class="h-2.5 w-full rounded-full overflow-hidden flex bg-slate-100"></div>
+            <div id="day-category-legend" class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-600"></div>
+          </div>
+
+          <!-- Day View: 24h Vertical Timeline -->
+          <div id="day-view-panel" class="relative rounded-xl border border-slate-200/80 timeline-box overflow-hidden">
+            <div id="timeline-scroll" class="relative h-72 overflow-y-auto">
+              <div id="timeline-grid" class="relative w-full" style="height: 1152px;"></div>
+            </div>
+            <div id="timeline-empty" class="absolute inset-0 flex flex-col items-center justify-center text-center px-4 pointer-events-none bg-slate-50/60">
+              <p class="text-sm font-medium text-slate-500">この日の作業記録はありません</p>
+              <p class="text-xs text-slate-400 mt-1">タイマーで記録すると時間帯ごとにブロック表示されます</p>
+            </div>
+          </div>
+
+          <!-- Monthly View: Summary + Calendar Grid -->
+          <div id="month-view-panel" class="hidden flex-col space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
+              <div>
+                <span class="text-slate-500">月間合計: </span>
+                <span id="month-summary-total" class="font-bold font-mono-timer text-slate-900">0分</span>
+              </div>
+              <div class="flex items-center gap-3 text-slate-500">
+                <span id="month-active-days">稼働 0日</span>
+                <span id="month-session-count">0件</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-slate-400">
+              <div>日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div>土</div>
+            </div>
+            <div id="month-calendar-grid" class="grid grid-cols-7 gap-1"></div>
+            <p class="text-[11px] text-slate-400 text-right">※日付をクリックするとその日のタイムラインを開きます</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Session History -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">作業ログ</h2>
+          <p class="text-xs text-slate-500">記録した作業の一覧（ブラウザに自動保存されます）</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="period-filter" class="text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none">
+            <option value="selected">選択日</option>
+            <option value="month">選択月</option>
+            <option value="today">今日</option>
+            <option value="week">今週（7日間）</option>
+            <option value="all">すべて</option>
+          </select>
+          <button id="btn-load-sample" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">
+            サンプルデータで試す
+          </button>
+          <button id="btn-clear-all" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 transition">
+            全削除
+          </button>
+        </div>
+      </div>
+
+      <div id="session-list" class="divide-y divide-slate-100"></div>
+    </section>
+
+    <!-- Subtle Optional Extras: Partner, Streak & Achievements -->
+    <section class="pt-1">
+      <div class="flex items-center justify-between px-1 mb-2">
+        <button id="btn-toggle-extras" type="button" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-slate-600 transition">
+          <span id="extras-chevron">▾</span>
+          <span id="extras-toggle-label">パートナー・連続記録・実績（表示中）</span>
+        </button>
+        <span id="extras-compact-summary" class="hidden text-[11px] text-slate-400 font-mono-timer"></span>
+      </div>
+
+      <div id="extras-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-4 opacity-90">
+        <!-- Mini Partner Card -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/70 p-3.5 flex items-center gap-3.5">
+          <button id="btn-partner-poke" type="button" class="w-14 h-14 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-center shrink-0 hover:scale-105 transition cursor-pointer" title="クリックで応援コメント">
+            <div id="partner-avatar" class="partner-float text-3xl select-none">🥚</div>
+          </button>
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span id="partner-stage-name" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 truncate">Lv.1 たまご</span>
+                <select id="partner-type-select" class="text-[11px] bg-slate-50 border border-slate-200 rounded-md px-1.5 py-0.5 text-slate-600 focus:outline-none" title="パートナーの種類">
+                  <option value="bird">🥚 とり</option>
+                  <option value="robot">🤖 ロボ</option>
+                  <option value="cat">🐱 ねこ</option>
+                  <option value="plant">🌱 植物</option>
+                  <option value="dragon">🐉 ドラゴン</option>
+                </select>
+              </div>
+              <span id="partner-total-hours" class="text-[11px] font-mono-timer text-slate-400 shrink-0">累計 0分</span>
+            </div>
+            <p id="partner-message" class="text-xs text-slate-600 leading-snug truncate">今日は何から進める？</p>
+            <div class="w-full h-1 rounded-full bg-slate-100 overflow-hidden" title="次の進化まで">
+              <div id="partner-exp-bar" class="h-full theme-accent-bg transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Streak & Daily Goal Card -->
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/70 p-3.5 flex flex-col justify-between space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-sm">🔥</span>
+              <span id="streak-text" class="text-xs font-bold text-slate-800">0日連続</span>
+            </div>
+            <div class="flex items-center gap-1 text-[11px] text-slate-500">
+              <span>目標</span>
+              <input id="daily-goal-min" type="number" min="10" max="720" step="10" value="120" class="w-12 px-1 py-0.5 rounded border border-slate-200 text-center font-mono-timer font-semibold text-[11px]" />
+              <span>分</span>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-[11px]">
+              <span id="goal-progress-label" class="text-slate-500">0分 / 120分</span>
+              <span id="goal-progress-pct" class="font-mono-timer font-bold text-indigo-600">0%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div id="goal-progress-bar" class="h-full bg-emerald-500 transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Achievements Preview Card -->
+        <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200/70 p-3.5 flex flex-col justify-between space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800">🏆 実績バッジ</span>
+            <button id="btn-open-achievements" type="button" class="text-[11px] font-medium text-indigo-600 hover:text-indigo-700">一覧を見る</button>
+          </div>
+          <div id="achievements-mini" class="flex items-center gap-1 flex-wrap"></div>
+          <p id="achievements-count" class="text-[11px] text-slate-400">0 / 8 解除済み</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal: Add Category -->
+  <div id="modal-category" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">新しいカテゴリを追加</h3>
+        <button id="btn-close-cat-modal" type="button" class="text-slate-400 hover:text-slate-600 text-lg leading-none">&times;</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label for="new-cat-name" class="block text-xs font-medium text-slate-600 mb-1">カテゴリ名</label>
+          <input id="new-cat-name" type="text" placeholder="例：サムネ作成" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1.5">カラー</label>
+          <div id="color-picker" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btn-cancel-cat" type="button" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">キャンセル</button>
+        <button id="btn-save-cat" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">追加する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Manage Categories -->
+  <div id="modal-manage-cats" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">カテゴリの編集・削除</h3>
+          <p class="text-xs text-slate-500">初期カテゴリも含めて名前・色を変更できます</p>
+        </div>
+        <button id="btn-close-manage-cats" type="button" class="text-slate-400 hover:text-slate-600 text-lg leading-none">&times;</button>
+      </div>
+      <div id="manage-cats-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button id="btn-cancel-manage-cats" type="button" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">閉じる</button>
+        <button id="btn-save-manage-cats" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">変更を保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Manual Entry -->
+  <div id="modal-manual" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">作業時間を手動で記録</h3>
+        <button id="btn-close-manual" type="button" class="text-slate-400 hover:text-slate-600 text-lg leading-none">&times;</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label for="manual-cat" class="block text-xs font-medium text-slate-600 mb-1">カテゴリ</label>
+          <select id="manual-cat" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="manual-start-time" class="block text-xs font-medium text-slate-600 mb-1">開始時刻</label>
+            <input id="manual-start-time" type="time" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label for="manual-minutes" class="block text-xs font-medium text-slate-600 mb-1">作業時間（分）</label>
+            <input id="manual-minutes" type="number" min="1" max="1440" value="30" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label for="manual-memo" class="block text-xs font-medium text-slate-600 mb-1">作業メモ</label>
+          <input id="manual-memo" type="text" placeholder="例：構成案の作成" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btn-cancel-manual" type="button" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">キャンセル</button>
+        <button id="btn-save-manual" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">記録する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Clear All -->
+  <div id="modal-confirm" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 space-y-4">
+      <h3 class="text-base font-bold text-slate-900">すべての作業ログを削除しますか？</h3>
+      <p class="text-xs text-slate-500">この操作は取り消せません。必要であれば先にCSV出力してください。</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btn-cancel-confirm" type="button" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">キャンセル</button>
+        <button id="btn-exec-clear" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700">削除する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Achievements -->
+  <div id="modal-achievements" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">🏆 実績バッジコレクション</h3>
+          <p class="text-xs text-slate-500">作業を続けると新しいバッジが解放されます</p>
+        </div>
+        <button id="btn-close-achievements" type="button" class="text-slate-400 hover:text-slate-600 text-lg leading-none">&times;</button>
+      </div>
+      <div id="achievements-full-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-80 overflow-y-auto pr-1"></div>
+      <div class="flex justify-end pt-2 border-t border-slate-100">
+        <button id="btn-ok-achievements" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold theme-accent-bg">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Firebase Cloud Sync -->
+  <div id="modal-sync" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">☁️ クラウド同期（Firebase）</h3>
+          <p class="text-xs text-slate-500">PCとスマホで作業ログをリアルタイム同期します</p>
+        </div>
+        <button id="btn-close-sync" type="button" class="text-slate-400 hover:text-slate-600 text-lg leading-none">&times;</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="sync-room-id" class="block text-xs font-medium text-slate-600 mb-1">同期ID（PCとスマホで同じ文字を入力）</label>
+          <input id="sync-room-id" type="text" placeholder="例：taro-work-2026-secret" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-mono-timer" />
+          <p class="text-[11px] text-slate-400 mt-1">他人に推測されにくい英数字の合言葉がおすすめです</p>
+        </div>
+
+        <div>
+          <label for="sync-firebase-config" class="block text-xs font-medium text-slate-600 mb-1">Firebase設定（firebaseConfig の { ... } をそのまま貼り付け）</label>
+          <textarea id="sync-firebase-config" rows="5" placeholder='{
+  "apiKey": "AIza...",
+  "authDomain": "xxx.firebaseapp.com",
+  "projectId": "xxx"
+}' class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono-timer focus:outline-none focus:ring-2 focus:ring-indigo-500/30"></textarea>
+        </div>
+
+        <div id="sync-status-box" class="hidden px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-200 text-slate-600"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <button id="btn-disconnect-sync" type="button" class="px-3 py-2 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50">同期を解除</button>
+        <div class="flex items-center gap-2">
+          <button id="btn-cancel-sync" type="button" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">閉じる</button>
+          <button id="btn-save-sync" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold theme-accent-bg">接続して同期</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg transition-opacity"></div>
+
+  <script>
+    const STORAGE_KEY = 'work_timer_app_v1';
+    const COLOR_PALETTE = [
+      '#4f46e5', '#0ea5e9', '#10b981', '#f59e0b',
+      '#f43f5e', '#8b5cf6', '#ec4899', '#64748b'
+    ];
+
+    const DEFAULT_CATEGORIES = [
+      { id: 'cat-script', name: '台本作成', color: '#4f46e5' },
+      { id: 'cat-edit', name: '動画編集', color: '#f59e0b' },
+      { id: 'cat-sns', name: 'SNS投稿・運用', color: '#f43f5e' },
+      { id: 'cat-research', name: '企画・リサーチ', color: '#10b981' },
+      { id: 'cat-other', name: 'その他', color: '#64748b' }
+    ];
+
+    const state = {
+      mode: 'stopwatch',
+      pomoPhase: 'work',
+      pomoWorkMin: 25,
+      pomoBreakMin: 5,
+      isRunning: false,
+      elapsedSec: 0,
+      pomoRemainingSec: 25 * 60,
+      lastTickMs: null,
+      sessionStartIso: null,
+      intervalId: null,
+      soundEnabled: true,
+      theme: 'light',
+      dailyGoalMin: 120,
+      partnerType: 'bird',
+      showExtras: true,
+      unlockedBadges: [],
+      goalCelebratedDate: null,
+      selectedCatId: 'cat-script',
+      selectedColor: COLOR_PALETTE[0],
+      viewMode: 'day',
+      selectedDate: getLocalDateKey(new Date()),
+      selectedMonth: getLocalMonthKey(new Date()),
+      periodFilter: 'selected',
+      categories: [...DEFAULT_CATEGORIES],
+      sessions: []
+    };
+
+    function getLocalMonthKey(dateObj) {
+      const d = new Date(dateObj);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function getLocalDateKey(dateObj) {
+      const d = new Date(dateObj);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.categories) && parsed.categories.length > 0) {
+          state.categories = parsed.categories;
+        }
+        if (Array.isArray(parsed.sessions)) {
+          state.sessions = parsed.sessions;
+        }
+        if (parsed.selectedCatId && state.categories.some(c => c.id === parsed.selectedCatId)) {
+          state.selectedCatId = parsed.selectedCatId;
+        } else {
+          state.selectedCatId = state.categories[0].id;
+        }
+        if (typeof parsed.soundEnabled === 'boolean') {
+          state.soundEnabled = parsed.soundEnabled;
+        }
+        if (parsed.theme && ['light', 'neon', 'dark', 'ocean', 'warm', 'mint', 'sakura', 'retro'].includes(parsed.theme)) {
+          state.theme = parsed.theme;
+        }
+        if (typeof parsed.dailyGoalMin === 'number' && parsed.dailyGoalMin >= 10) {
+          state.dailyGoalMin = parsed.dailyGoalMin;
+        }
+        if (Array.isArray(parsed.unlockedBadges)) {
+          state.unlockedBadges = parsed.unlockedBadges;
+        }
+        if (parsed.goalCelebratedDate) {
+          state.goalCelebratedDate = parsed.goalCelebratedDate;
+        }
+        if (parsed.partnerType && ['bird', 'robot', 'cat', 'plant', 'dragon'].includes(parsed.partnerType)) {
+          state.partnerType = parsed.partnerType;
+        }
+        if (typeof parsed.showExtras === 'boolean') {
+          state.showExtras = parsed.showExtras;
+        }
+      } catch (e) {}
+    }
+
+    const SYNC_STORAGE_KEY = 'work_timer_firebase_sync_v1';
+    const syncState = {
+      config: null,
+      roomId: '',
+      status: 'disconnected', // 'disconnected' | 'connecting' | 'connected' | 'error'
+      db: null,
+      unsubscribe: null,
+      applyingRemote: false,
+      sdkLoaded: false
+    };
+
+    function loadSyncSettings() {
+      try {
+        const raw = localStorage.getItem(SYNC_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.config && parsed.roomId) {
+          syncState.config = parsed.config;
+          syncState.roomId = parsed.roomId;
+        }
+      } catch (e) {}
+    }
+
+    function saveSyncSettings() {
+      try {
+        if (syncState.config && syncState.roomId) {
+          localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify({
+            config: syncState.config,
+            roomId: syncState.roomId
+          }));
+        } else {
+          localStorage.removeItem(SYNC_STORAGE_KEY);
+        }
+      } catch (e) {}
+    }
+
+    function updateSyncUI(message = '') {
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-label');
+      const box = document.getElementById('sync-status-box');
+
+      if (syncState.status === 'connected') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        label.textContent = '☁️ 同期中';
+      } else if (syncState.status === 'connecting') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        label.textContent = '☁️ 接続中...';
+      } else if (syncState.status === 'error') {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        label.textContent = '☁️ 同期エラー';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-300';
+        label.textContent = '☁️ 同期設定';
+      }
+
+      if (box) {
+        if (message) {
+          box.textContent = message;
+          box.classList.remove('hidden');
+        } else {
+          box.classList.add('hidden');
+        }
+      }
+    }
+
+    function parseFirebaseConfigInput(rawText) {
+      const trimmed = rawText.trim();
+      if (!trimmed) return null;
+      try {
+        return JSON.parse(trimmed);
+      } catch (e) {
+        // Extract object literal from `const firebaseConfig = { ... };`
+        const match = trimmed.match(/\{[\s\S]*\}/);
+        if (!match) return null;
+        const jsonLike = match[0]
+          .replace(/,\s*}/g, '}')
+          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+          .replace(/'/g, '"');
+        return JSON.parse(jsonLike);
+      }
+    }
+
+    function loadScriptOnce(src) {
+      return new Promise((resolve, reject) => {
+        if (document.querySelector(`script[src="${src}"]`)) {
+          resolve();
+          return;
+        }
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error('SDKの読み込みに失敗しました'));
+        document.head.appendChild(s);
+      });
+    }
+
+    async function connectFirebaseSync() {
+      if (!syncState.config || !syncState.roomId) return;
+      if (syncState.unsubscribe) {
+        syncState.unsubscribe();
+        syncState.unsubscribe = null;
+      }
+      syncState.status = 'connecting';
+      updateSyncUI('Firebaseに接続しています...');
+
+      try {
+        if (!syncState.sdkLoaded) {
+          await loadScriptOnce('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');
+          await loadScriptOnce('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js');
+          syncState.sdkLoaded = true;
+        }
+        const appName = 'work-timer-sync-app';
+        const existing = window.firebase.apps.find(a => a.name === appName);
+        const app = existing || window.firebase.initializeApp(syncState.config, appName);
+        const db = app.firestore();
+        syncState.db = db;
+
+        const docRef = db.collection('work_timer_workspaces').doc(syncState.roomId);
+
+        // Initial fetch & merge
+        const snap = await docRef.get();
+        if (snap.exists) {
+          mergeRemoteData(snap.data());
+        }
+        await pushStateToFirestore();
+
+        syncState.unsubscribe = docRef.onSnapshot((docSnap) => {
+          if (!docSnap.exists) return;
+          if (docSnap.metadata && docSnap.metadata.hasPendingWrites) return;
+          mergeRemoteData(docSnap.data());
+        }, (err) => {
+          syncState.status = 'error';
+          updateSyncUI(`同期エラー: ${err.message}`);
+        });
+
+        syncState.status = 'connected';
+        updateSyncUI(`同期ID「${syncState.roomId}」に接続しました`);
+      } catch (err) {
+        syncState.status = 'error';
+        updateSyncUI(`接続エラー: ${err.message || err}`);
+      }
+    }
+
+    function mergeRemoteData(remote) {
+      if (!remote) return;
+      syncState.applyingRemote = true;
+      try {
+        if (Array.isArray(remote.categories) && remote.categories.length > 0) {
+          state.categories = remote.categories;
+          if (!state.categories.some(c => c.id === state.selectedCatId)) {
+            state.selectedCatId = state.categories[0].id;
+          }
+        }
+        if (Array.isArray(remote.sessions)) {
+          const map = new Map();
+          state.sessions.forEach(s => map.set(s.id, s));
+          remote.sessions.forEach(s => map.set(s.id, s));
+          state.sessions = Array.from(map.values()).sort((a, b) => new Date(b.endIso) - new Date(a.endIso));
+        }
+        if (typeof remote.dailyGoalMin === 'number') state.dailyGoalMin = remote.dailyGoalMin;
+        if (remote.partnerType) state.partnerType = remote.partnerType;
+        if (Array.isArray(remote.unlockedBadges)) {
+          state.unlockedBadges = Array.from(new Set([...state.unlockedBadges, ...remote.unlockedBadges]));
+        }
+        saveLocalOnly();
+        renderAll();
+      } finally {
+        syncState.applyingRemote = false;
+      }
+    }
+
+    async function pushStateToFirestore() {
+      if (!syncState.db || !syncState.roomId || syncState.applyingRemote) return;
+      try {
+        await syncState.db.collection('work_timer_workspaces').doc(syncState.roomId).set({
+          categories: state.categories,
+          sessions: state.sessions,
+          dailyGoalMin: state.dailyGoalMin,
+          partnerType: state.partnerType,
+          unlockedBadges: state.unlockedBadges,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+      } catch (e) {}
+    }
+
+    function saveLocalOnly() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          categories: state.categories,
+          sessions: state.sessions,
+          selectedCatId: state.selectedCatId,
+          soundEnabled: state.soundEnabled,
+          theme: state.theme,
+          dailyGoalMin: state.dailyGoalMin,
+          unlockedBadges: state.unlockedBadges,
+          goalCelebratedDate: state.goalCelebratedDate,
+          partnerType: state.partnerType,
+          showExtras: state.showExtras
+        }));
+      } catch (e) {}
+    }
+
+    function saveState() {
+      saveLocalOnly();
+      pushStateToFirestore();
+    }
+
+    function playChime() {
+      if (!state.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.12);
+          gain.gain.setValueAtTime(0.001, now + i * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.15, now + i * 0.12 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.4);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.12);
+          osc.stop(now + i * 0.12 + 0.42);
+        });
+      } catch (e) {}
+    }
+
+    function formatHMS(totalSec) {
+      const s = Math.max(0, Math.floor(totalSec));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      return [h, m, sec].map(v => String(v).padStart(2, '0')).join(':');
+    }
+
+    function formatJapaneseDuration(totalSec) {
+      const m = Math.round(totalSec / 60);
+      const h = Math.floor(m / 60);
+      const remM = m % 60;
+      if (h === 0) return `${remM}分`;
+      return `${h}時間${String(remM).padStart(2, '0')}分`;
+    }
+
+    function formatTimeRange(startIso, endIso) {
+      const opts = { hour: '2-digit', minute: '2-digit' };
+      const s = new Date(startIso);
+      const e = new Date(endIso);
+      return `${s.toLocaleTimeString('ja-JP', opts)} - ${e.toLocaleTimeString('ja-JP', opts)}`;
+    }
+
+    function formatDateShort(iso) {
+      const d = new Date(iso);
+      return `${d.getMonth() + 1}/${d.getDate()}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2600);
+    }
+
+    function startTimer() {
+      if (state.isRunning) return;
+      state.isRunning = true;
+      state.lastTickMs = Date.now();
+      if (!state.sessionStartIso) {
+        state.sessionStartIso = new Date().toISOString();
+      }
+      clearInterval(state.intervalId);
+      state.intervalId = setInterval(onTick, 250);
+      renderTimerUI();
+      renderMotivationSection();
+    }
+
+    function pauseTimer() {
+      if (!state.isRunning) return;
+      onTick();
+      state.isRunning = false;
+      clearInterval(state.intervalId);
+      state.intervalId = null;
+      renderTimerUI();
+      renderMotivationSection();
+    }
+
+    function resetTimer() {
+      state.isRunning = false;
+      clearInterval(state.intervalId);
+      state.intervalId = null;
+      state.elapsedSec = 0;
+      state.pomoPhase = 'work';
+      state.pomoRemainingSec = state.pomoWorkMin * 60;
+      state.sessionStartIso = null;
+      renderTimerUI();
+    }
+
+    function onTick() {
+      if (!state.isRunning) return;
+      const now = Date.now();
+      const deltaSec = Math.floor((now - state.lastTickMs) / 1000);
+      if (deltaSec <= 0) return;
+      state.lastTickMs += deltaSec * 1000;
+
+      if (state.mode === 'stopwatch') {
+        state.elapsedSec += deltaSec;
+      } else {
+        state.pomoRemainingSec -= deltaSec;
+        if (state.pomoPhase === 'work') {
+          state.elapsedSec += deltaSec;
+        }
+        if (state.pomoRemainingSec <= 0) {
+          playChime();
+          if (state.pomoPhase === 'work') {
+            recordCurrentSession(true);
+            state.pomoPhase = 'break';
+            state.pomoRemainingSec = state.pomoBreakMin * 60;
+            showToast('集中タイム終了！休憩に入りましょう');
+          } else {
+            state.pomoPhase = 'work';
+            state.pomoRemainingSec = state.pomoWorkMin * 60;
+            state.elapsedSec = 0;
+            state.sessionStartIso = new Date().toISOString();
+            showToast('休憩終了！次の集中タイムを開始します');
+          }
+        }
+      }
+      renderTimerUI();
+    }
+
+    function recordCurrentSession(keepRunning = false) {
+      if (state.isRunning && !keepRunning) {
+        onTick();
+      }
+      const durationSec = state.elapsedSec;
+      if (durationSec < 1) {
+        showToast('1秒以上計測してから記録してください');
+        return;
+      }
+      const cat = state.categories.find(c => c.id === state.selectedCatId) || state.categories[0];
+      const memo = document.getElementById('task-memo').value.trim();
+      const endIso = new Date().toISOString();
+      const startIso = state.sessionStartIso || new Date(Date.now() - durationSec * 1000).toISOString();
+
+      state.sessions.unshift({
+        id: 'sess-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        categoryId: cat.id,
+        categoryName: cat.name,
+        color: cat.color,
+        memo: memo || cat.name,
+        durationSec,
+        startIso,
+        endIso
+      });
+
+      saveState();
+      if (!keepRunning) {
+        resetTimer();
+        document.getElementById('task-memo').value = '';
+      } else {
+        state.elapsedSec = 0;
+        state.sessionStartIso = new Date().toISOString();
+      }
+      evaluateAchievementsAndCelebrate(true);
+      renderAll();
+      showToast(`「${cat.name}」を記録しました`);
+    }
+
+    function getSessionsForDate(dateKey) {
+      return state.sessions.filter(s => {
+        return getLocalDateKey(s.startIso) === dateKey || getLocalDateKey(s.endIso) === dateKey;
+      });
+    }
+
+    function getSessionsForMonth(monthKey) {
+      return state.sessions.filter(s => {
+        return getLocalMonthKey(s.endIso) === monthKey || getLocalMonthKey(s.startIso) === monthKey;
+      });
+    }
+
+    function getFilteredSessions(filter) {
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const sevenDaysAgo = startOfToday - 6 * 24 * 60 * 60 * 1000;
+
+      if (filter === 'selected') {
+        return getSessionsForDate(state.selectedDate);
+      }
+      if (filter === 'month') {
+        return getSessionsForMonth(state.selectedMonth);
+      }
+      return state.sessions.filter(s => {
+        const t = new Date(s.endIso).getTime();
+        if (filter === 'today') return t >= startOfToday;
+        if (filter === 'week') return t >= sevenDaysAgo;
+        return true;
+      });
+    }
+
+    function renderTimerUI() {
+      const display = document.getElementById('timer-display');
+      const statusDot = document.getElementById('status-dot');
+      const statusText = document.getElementById('status-text');
+      const btnStartPause = document.getElementById('btn-start-pause');
+      const startPauseLabel = document.getElementById('start-pause-label');
+      const btnFinish = document.getElementById('btn-finish');
+      const btnReset = document.getElementById('btn-reset');
+      const preview = document.getElementById('active-task-preview');
+
+      const secToShow = state.mode === 'stopwatch' ? state.elapsedSec : state.pomoRemainingSec;
+      display.textContent = formatHMS(secToShow);
+
+      if (state.isRunning) {
+        statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        statusText.textContent = state.mode === 'pomodoro'
+          ? (state.pomoPhase === 'work' ? '集中タイム計測中' : '休憩中')
+          : '計測中';
+        startPauseLabel.textContent = '一時停止';
+        btnStartPause.className = 'flex-1 min-w-[140px] py-3 px-5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2';
+      } else {
+        statusDot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        statusText.textContent = state.elapsedSec > 0 ? '一時停止中' : '待機中';
+        startPauseLabel.textContent = state.elapsedSec > 0 ? '再開する' : 'スタート';
+        btnStartPause.className = 'flex-1 min-w-[140px] py-3 px-5 rounded-xl theme-accent-bg font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2';
+      }
+
+      btnFinish.disabled = state.elapsedSec < 1;
+      btnReset.disabled = !state.isRunning && state.elapsedSec === 0 && (state.mode === 'stopwatch' || state.pomoRemainingSec === state.pomoWorkMin * 60);
+
+      const cat = state.categories.find(c => c.id === state.selectedCatId);
+      const memo = document.getElementById('task-memo').value.trim();
+      if (cat) {
+        preview.textContent = memo ? `${cat.name}：${memo}` : `選択中：${cat.name}`;
+      }
+    }
+
+    function renderCategories() {
+      const container = document.getElementById('category-pills');
+      container.innerHTML = '';
+      state.categories.forEach(cat => {
+        const isSelected = cat.id === state.selectedCatId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium border transition ${
+          isSelected
+            ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+        }`;
+        btn.innerHTML = `<span class="w-2.5 h-2.5 rounded-full" style="background-color:${cat.color}"></span><span>${escapeHtml(cat.name)}</span>`;
+        btn.addEventListener('click', () => {
+          state.selectedCatId = cat.id;
+          saveState();
+          renderCategories();
+          renderTimerUI();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderKPIsAndTimeline() {
+      const todayKey = getLocalDateKey(new Date());
+      const todaySessions = getSessionsForDate(todayKey);
+      const todaySec = todaySessions.reduce((sum, s) => sum + s.durationSec, 0);
+      document.getElementById('kpi-today-total').textContent = formatJapaneseDuration(todaySec);
+      document.getElementById('kpi-today-count').textContent = `${todaySessions.length}件の記録`;
+
+      const dateInput = document.getElementById('timeline-date');
+      if (dateInput.value !== state.selectedDate) {
+        dateInput.value = state.selectedDate;
+      }
+
+      const monthInput = document.getElementById('timeline-month');
+      if (monthInput.value !== state.selectedMonth) {
+        monthInput.value = state.selectedMonth;
+      }
+
+      const activeSessions = state.viewMode === 'month'
+        ? getSessionsForMonth(state.selectedMonth)
+        : getSessionsForDate(state.selectedDate);
+      const activeSec = activeSessions.reduce((sum, s) => sum + s.durationSec, 0);
+
+      if (state.viewMode === 'month') {
+        const [my, mm] = state.selectedMonth.split('-');
+        document.getElementById('kpi-selected-label').textContent = `${my}年${Number(mm)}月の合計`;
+      } else {
+        document.getElementById('kpi-selected-label').textContent = state.selectedDate === todayKey ? '選択日（今日）の合計' : `${state.selectedDate.slice(5).replace('-', '/')}の合計`;
+      }
+      document.getElementById('kpi-period-total').textContent = formatJapaneseDuration(activeSec);
+
+      const byCat = {};
+      activeSessions.forEach(s => {
+        if (!byCat[s.categoryName]) {
+          byCat[s.categoryName] = { sec: 0, color: s.color || '#64748b' };
+        }
+        byCat[s.categoryName].sec += s.durationSec;
+      });
+
+      const entries = Object.entries(byCat).sort((a, b) => b[1].sec - a[1].sec);
+      document.getElementById('kpi-top-cat').textContent = entries.length > 0
+        ? `最多: ${entries[0][0]} (${formatJapaneseDuration(entries[0][1].sec)})`
+        : '最多: -';
+
+      // Category stacked bar
+      const barWrap = document.getElementById('day-category-bar');
+      const stackedBar = document.getElementById('day-stacked-bar');
+      const legend = document.getElementById('day-category-legend');
+
+      if (entries.length > 0 && activeSec > 0) {
+        barWrap.classList.remove('hidden');
+        stackedBar.innerHTML = entries.map(([name, info]) => {
+          const pct = Math.max(2, (info.sec / activeSec) * 100);
+          return `<div style="width:${pct.toFixed(2)}%;background-color:${info.color}" title="${escapeHtml(name)}: ${formatJapaneseDuration(info.sec)}"></div>`;
+        }).join('');
+        legend.innerHTML = entries.map(([name, info]) => {
+          return `<span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background-color:${info.color}"></span><span>${escapeHtml(name)} ${formatJapaneseDuration(info.sec)}</span></span>`;
+        }).join('');
+      } else {
+        barWrap.classList.add('hidden');
+      }
+
+      if (state.viewMode === 'month') {
+        renderMonthlyCalendar(activeSessions, activeSec, todayKey);
+        return;
+      }
+
+      const daySessions = activeSessions;
+
+      // 24h Vertical Timeline (48px per hour = 1152px)
+      const HOUR_HEIGHT = 48;
+      const grid = document.getElementById('timeline-grid');
+      const emptyEl = document.getElementById('timeline-empty');
+      const scrollEl = document.getElementById('timeline-scroll');
+      grid.innerHTML = '';
+
+      for (let h = 0; h < 24; h++) {
+        const line = document.createElement('div');
+        line.className = 'absolute left-0 right-0 timeline-hour-line flex items-start';
+        line.style.top = `${h * HOUR_HEIGHT}px`;
+        line.style.height = `${HOUR_HEIGHT}px`;
+        line.innerHTML = `<span class="text-[11px] font-mono-timer font-medium timeline-hour-label px-2 -mt-2 rounded select-none">${String(h).padStart(2, '0')}:00</span>`;
+        grid.appendChild(line);
+      }
+
+      // Current time line if viewing today
+      if (state.selectedDate === todayKey) {
+        const now = new Date();
+        const nowMin = now.getHours() * 60 + now.getMinutes();
+        const nowTop = (nowMin / 60) * HOUR_HEIGHT;
+        const nowLine = document.createElement('div');
+        nowLine.className = 'absolute left-12 right-2 border-t-2 border-rose-500 z-20 pointer-events-none';
+        nowLine.style.top = `${nowTop}px`;
+        nowLine.innerHTML = `<span class="absolute -left-1.5 -top-1.5 w-2.5 h-2.5 rounded-full bg-rose-500"></span>`;
+        grid.appendChild(nowLine);
+      }
+
+      if (daySessions.length === 0) {
+        emptyEl.classList.remove('hidden');
+        scrollEl.scrollTop = 8 * HOUR_HEIGHT;
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      const [selY, selM, selD] = state.selectedDate.split('-').map(Number);
+      const dayStartMs = new Date(selY, selM - 1, selD, 0, 0, 0, 0).getTime();
+      const dayEndMs = dayStartMs + 24 * 60 * 60 * 1000;
+
+      let earliestTop = 8 * HOUR_HEIGHT;
+      const sorted = [...daySessions].sort((a, b) => new Date(a.startIso) - new Date(b.startIso));
+
+      sorted.forEach((s, idx) => {
+        const sMs = Math.max(dayStartMs, new Date(s.startIso).getTime());
+        const eMs = Math.min(dayEndMs, new Date(s.endIso).getTime());
+        const startMin = (sMs - dayStartMs) / 60000;
+        const durMin = Math.max(1, (eMs - sMs) / 60000);
+        const topPx = (startMin / 60) * HOUR_HEIGHT;
+        const heightPx = Math.max(22, (durMin / 60) * HOUR_HEIGHT);
+        if (idx === 0) earliestTop = Math.max(0, topPx - HOUR_HEIGHT);
+
+        const block = document.createElement('div');
+        block.className = 'absolute left-12 right-2 rounded-lg px-2.5 py-1 text-white shadow-xs overflow-hidden flex items-center justify-between gap-2 z-10 border border-white/30';
+        block.style.top = `${topPx}px`;
+        block.style.height = `${heightPx}px`;
+        block.style.backgroundColor = s.color || '#4f46e5';
+        block.title = `${s.categoryName}｜${s.memo} (${formatTimeRange(s.startIso, s.endIso)} / ${formatJapaneseDuration(s.durationSec)})`;
+
+        block.innerHTML = `
+          <div class="min-w-0 flex items-center gap-1.5 text-[11px] leading-tight">
+            <span class="font-bold shrink-0">${escapeHtml(s.categoryName)}</span>
+            <span class="opacity-90 truncate">${escapeHtml(s.memo)}</span>
+          </div>
+          <span class="text-[10px] font-mono-timer opacity-95 shrink-0">${formatTimeRange(s.startIso, s.endIso)} (${formatJapaneseDuration(s.durationSec)})</span>
+        `;
+        grid.appendChild(block);
+      });
+
+      scrollEl.scrollTop = earliestTop;
+    }
+
+    function formatCompactDuration(totalSec) {
+      const m = Math.round(totalSec / 60);
+      if (m <= 0) return '';
+      const h = Math.floor(m / 60);
+      const remM = m % 60;
+      if (h === 0) return `${remM}m`;
+      if (remM === 0) return `${h}h`;
+      return `${h}h${remM}m`;
+    }
+
+    function renderMonthlyCalendar(monthSessions, monthSec, todayKey) {
+      const [y, m] = state.selectedMonth.split('-').map(Number);
+      const firstDay = new Date(y, m - 1, 1);
+      const startDow = firstDay.getDay(); // 0=Sun
+      const daysInMonth = new Date(y, m, 0).getDate();
+
+      const dailySecMap = {};
+      monthSessions.forEach(s => {
+        const key = getLocalDateKey(s.endIso);
+        if (key.startsWith(state.selectedMonth)) {
+          dailySecMap[key] = (dailySecMap[key] || 0) + s.durationSec;
+        }
+      });
+
+      const activeDaysCount = Object.values(dailySecMap).filter(v => v > 0).length;
+      document.getElementById('month-summary-total').textContent = formatJapaneseDuration(monthSec);
+      document.getElementById('month-active-days').textContent = `稼働 ${activeDaysCount}日`;
+      document.getElementById('month-session-count').textContent = `${monthSessions.length}件`;
+
+      const maxDaySec = Math.max(3600, ...Object.values(dailySecMap));
+      const grid = document.getElementById('month-calendar-grid');
+      grid.innerHTML = '';
+
+      for (let i = 0; i < startDow; i++) {
+        const blank = document.createElement('div');
+        blank.className = 'h-12 rounded-lg opacity-20';
+        grid.appendChild(blank);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateKey = `${state.selectedMonth}-${String(day).padStart(2, '0')}`;
+        const sec = dailySecMap[dateKey] || 0;
+        const ratio = sec > 0 ? Math.min(1, sec / maxDaySec) : 0;
+
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = `cal-cell h-12 rounded-lg p-1 flex flex-col items-center justify-between text-center ${dateKey === todayKey ? 'cal-cell-today' : ''}`;
+        if (sec > 0) {
+          const alpha = (0.14 + ratio * 0.36).toFixed(2);
+          cell.style.backgroundColor = `color-mix(in srgb, var(--accent) ${Math.round(Number(alpha) * 100)}%, transparent)`;
+        }
+        cell.title = sec > 0 ? `${dateKey}: ${formatJapaneseDuration(sec)}` : `${dateKey}: 記録なし`;
+
+        const dayNum = document.createElement('span');
+        dayNum.className = 'text-[10px] font-medium opacity-80 leading-none';
+        dayNum.textContent = day;
+
+        const durLabel = document.createElement('span');
+        durLabel.className = 'text-[10px] font-mono-timer font-bold leading-none';
+        durLabel.textContent = sec > 0 ? formatCompactDuration(sec) : '-';
+        if (sec === 0) durLabel.className += ' opacity-25 font-normal';
+
+        cell.appendChild(dayNum);
+        cell.appendChild(durLabel);
+        cell.addEventListener('click', () => {
+          state.selectedDate = dateKey;
+          switchViewMode('day');
+        });
+        grid.appendChild(cell);
+      }
+    }
+
+    function switchViewMode(mode) {
+      state.viewMode = mode;
+      const btnDay = document.getElementById('view-day');
+      const btnMonth = document.getElementById('view-month');
+      const dayControls = document.getElementById('day-controls');
+      const monthControls = document.getElementById('month-controls');
+      const dayPanel = document.getElementById('day-view-panel');
+      const monthPanel = document.getElementById('month-view-panel');
+
+      if (mode === 'month') {
+        btnMonth.classList.add('tab-active');
+        btnMonth.classList.remove('text-slate-600');
+        btnDay.classList.remove('tab-active');
+        btnDay.classList.add('text-slate-600');
+        dayControls.classList.add('hidden');
+        monthControls.classList.remove('hidden');
+        monthControls.classList.add('flex');
+        dayPanel.classList.add('hidden');
+        monthPanel.classList.remove('hidden');
+        monthPanel.classList.add('flex');
+      } else {
+        btnDay.classList.add('tab-active');
+        btnDay.classList.remove('text-slate-600');
+        btnMonth.classList.remove('tab-active');
+        btnMonth.classList.add('text-slate-600');
+        monthControls.classList.add('hidden');
+        monthControls.classList.remove('flex');
+        dayControls.classList.remove('hidden');
+        monthPanel.classList.add('hidden');
+        monthPanel.classList.remove('flex');
+        dayPanel.classList.remove('hidden');
+      }
+      renderKPIsAndTimeline();
+    }
+
+    function renderSessionList() {
+      const list = document.getElementById('session-list');
+      const filtered = getFilteredSessions(state.periodFilter);
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="py-10 text-center text-sm text-slate-400">表示できる作業ログがありません</div>`;
+        return;
+      }
+
+      list.innerHTML = '';
+      filtered.forEach(s => {
+        const row = document.createElement('div');
+        row.className = 'py-3 flex flex-wrap items-center justify-between gap-3';
+        row.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background-color:${s.color}"></span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">${escapeHtml(s.categoryName)}</span>
+                <span class="text-sm font-medium text-slate-900 truncate">${escapeHtml(s.memo)}</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5">${formatDateShort(s.endIso)} ${formatTimeRange(s.startIso, s.endIso)}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="font-mono-timer text-sm font-semibold text-slate-800">${formatHMS(s.durationSec)}</span>
+            <button type="button" data-delete-id="${s.id}" class="text-xs text-slate-400 hover:text-rose-600 px-2 py-1 rounded hover:bg-rose-50 transition" title="削除">削除</button>
+          </div>
+        `;
+        row.querySelector('[data-delete-id]').addEventListener('click', () => {
+          state.sessions = state.sessions.filter(item => item.id !== s.id);
+          saveState();
+          renderAll();
+          showToast('記録を削除しました');
+        });
+        list.appendChild(row);
+      });
+    }
+
+    const PARTNER_CATALOG = {
+      bird: [
+        { minHours: 0, avatar: '🥚', title: 'Lv.1 たまご', nextHours: 1 },
+        { minHours: 1, avatar: '🐣', title: 'Lv.2 ひよこ見習い', nextHours: 5 },
+        { minHours: 5, avatar: '🐥', title: 'Lv.3 集中ぴよ', nextHours: 15 },
+        { minHours: 15, avatar: '🦉', title: 'Lv.4 知恵フクロウ', nextHours: 30 },
+        { minHours: 30, avatar: '👑', title: 'Lv.5 作業マスター', nextHours: null }
+      ],
+      robot: [
+        { minHours: 0, avatar: '🔋', title: 'Lv.1 充電コア', nextHours: 1 },
+        { minHours: 1, avatar: '🤖', title: 'Lv.2 ミニロボ', nextHours: 5 },
+        { minHours: 5, avatar: '⚡', title: 'Lv.3 サイバーAI', nextHours: 15 },
+        { minHours: 15, avatar: '🛸', title: 'Lv.4 覚醒メカ', nextHours: 30 },
+        { minHours: 30, avatar: '🚀', title: 'Lv.5 オーバーロード', nextHours: null }
+      ],
+      cat: [
+        { minHours: 0, avatar: '🧶', title: 'Lv.1 毛糸玉', nextHours: 1 },
+        { minHours: 1, avatar: '🐱', title: 'Lv.2 こねこ', nextHours: 5 },
+        { minHours: 5, avatar: '🐈', title: 'Lv.3 くつろぎ猫', nextHours: 15 },
+        { minHours: 15, avatar: '🦁', title: 'Lv.4 もふもふ王', nextHours: 30 },
+        { minHours: 30, avatar: '👑', title: 'Lv.5 招き猫神', nextHours: null }
+      ],
+      plant: [
+        { minHours: 0, avatar: '🌱', title: 'Lv.1 ふたば', nextHours: 1 },
+        { minHours: 1, avatar: '🌿', title: 'Lv.2 すくすく葉', nextHours: 5 },
+        { minHours: 5, avatar: '🌷', title: 'Lv.3 つぼみ', nextHours: 15 },
+        { minHours: 15, avatar: '🌸', title: 'Lv.4 満開フラワー', nextHours: 30 },
+        { minHours: 30, avatar: '🌳', title: 'Lv.5 世界樹', nextHours: null }
+      ],
+      dragon: [
+        { minHours: 0, avatar: '🥚', title: 'Lv.1 謎のタマゴ', nextHours: 1 },
+        { minHours: 1, avatar: '🦎', title: 'Lv.2 ミニ竜', nextHours: 5 },
+        { minHours: 5, avatar: '🐉', title: 'Lv.3 翼ドラゴン', nextHours: 15 },
+        { minHours: 15, avatar: '🔥', title: 'Lv.4 炎竜王', nextHours: 30 },
+        { minHours: 30, avatar: '🌟', title: 'Lv.5 天空守護竜', nextHours: null }
+      ]
+    };
+
+    const ACHIEVEMENTS = [
+      { id: 'first_step', icon: '🌱', name: 'はじめの一歩', desc: '初めて作業時間を記録する' },
+      { id: 'streak_3', icon: '🔥', name: '3日坊主卒業', desc: '3日連続で作業を記録する' },
+      { id: 'streak_7', icon: '⚡', name: '1週間マスター', desc: '7日連続で作業を記録する' },
+      { id: 'sprint_45', icon: '⏱️', name: '集中スプリント', desc: '1回の作業で45分以上記録する' },
+      { id: 'early_bird', icon: '☀️', name: '朝活スタート', desc: '午前9時より前に作業を記録する' },
+      { id: 'night_owl', icon: '🦉', name: '夜ふかし職人', desc: '22時以降に作業を記録する' },
+      { id: 'daily_goal', icon: '🎯', name: '今日の目標達成', desc: '1日の目標時間を100%達成する' },
+      { id: 'total_10h', icon: '🏆', name: '累計10時間突破', desc: '合計作業時間が10時間に達する' }
+    ];
+
+    function computeStreakDays() {
+      const dateSet = new Set(state.sessions.map(s => getLocalDateKey(s.endIso)));
+      if (dateSet.size === 0) return 0;
+      const now = new Date();
+      let cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const todayKey = getLocalDateKey(cursor);
+      if (!dateSet.has(todayKey)) {
+        cursor.setDate(cursor.getDate() - 1);
+        if (!dateSet.has(getLocalDateKey(cursor))) return 0;
+      }
+      let streak = 0;
+      while (dateSet.has(getLocalDateKey(cursor))) {
+        streak++;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      return streak;
+    }
+
+    function evaluateAchievementsAndCelebrate(justRecorded = false) {
+      const totalSec = state.sessions.reduce((sum, s) => sum + s.durationSec, 0);
+      const streak = computeStreakDays();
+      const todayKey = getLocalDateKey(new Date());
+      const todaySec = getSessionsForDate(todayKey).reduce((sum, s) => sum + s.durationSec, 0);
+      const goalSec = state.dailyGoalMin * 60;
+
+      const checks = {
+        first_step: state.sessions.length >= 1,
+        streak_3: streak >= 3,
+        streak_7: streak >= 7,
+        sprint_45: state.sessions.some(s => s.durationSec >= 45 * 60),
+        early_bird: state.sessions.some(s => new Date(s.startIso).getHours() < 9),
+        night_owl: state.sessions.some(s => new Date(s.endIso).getHours() >= 22),
+        daily_goal: todaySec >= goalSec && goalSec > 0,
+        total_10h: totalSec >= 10 * 3600
+      };
+
+      const newlyUnlocked = [];
+      ACHIEVEMENTS.forEach(a => {
+        if (checks[a.id] && !state.unlockedBadges.includes(a.id)) {
+          state.unlockedBadges.push(a.id);
+          newlyUnlocked.push(a);
+        }
+      });
+
+      let hitGoalNow = false;
+      if (justRecorded && todaySec >= goalSec && state.goalCelebratedDate !== todayKey) {
+        state.goalCelebratedDate = todayKey;
+        hitGoalNow = true;
+      }
+
+      if (newlyUnlocked.length > 0 || hitGoalNow) {
+        saveState();
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 70, spread: 65, origin: { y: 0.65 } });
+        }
+        if (newlyUnlocked.length > 0) {
+          showToast(`🏆 実績解除：「${newlyUnlocked[0].name}」！`);
+        } else if (hitGoalNow) {
+          showToast('🎯 今日の目標時間を達成しました！おつかれさま！');
+        }
+      }
+    }
+
+    function renderMotivationSection(customMessage = null) {
+      const totalSec = state.sessions.reduce((sum, s) => sum + s.durationSec, 0);
+      const totalHours = totalSec / 3600;
+      const stages = PARTNER_CATALOG[state.partnerType] || PARTNER_CATALOG.bird;
+      let stage = stages[0];
+      for (const st of stages) {
+        if (totalHours >= st.minHours) stage = st;
+      }
+      const pSel = document.getElementById('partner-type-select');
+      if (pSel && pSel.value !== state.partnerType) {
+        pSel.value = state.partnerType;
+      }
+
+      let displayTitle = stage.title;
+      let expPct = 100;
+      let starCount = 0;
+
+      if (stage.nextHours !== null) {
+        expPct = Math.min(100, Math.max(0, ((totalHours - stage.minHours) / (stage.nextHours - stage.minHours)) * 100));
+      } else {
+        // Endless mode after 30h: +1 star every 10 hours
+        const extraHours = Math.max(0, totalHours - stage.minHours);
+        starCount = Math.floor(extraHours / 10) + 1;
+        displayTitle = `${stage.title} ★${starCount}`;
+        expPct = Math.min(100, Math.max(0, ((extraHours % 10) / 10) * 100));
+      }
+
+      document.getElementById('partner-avatar').textContent = stage.avatar;
+      document.getElementById('partner-stage-name').textContent = displayTitle;
+      document.getElementById('partner-total-hours').textContent = `累計 ${formatJapaneseDuration(totalSec)}`;
+      document.getElementById('partner-exp-bar').style.width = `${expPct.toFixed(1)}%`;
+
+      const msgEl = document.getElementById('partner-message');
+      if (customMessage) {
+        msgEl.textContent = customMessage;
+      } else if (state.isRunning) {
+        msgEl.textContent = '集中中…いいペースだね！このまま応援してるよ✨';
+      } else if (state.elapsedSec > 0) {
+        msgEl.textContent = 'ひと休みも大事。準備ができたら再開しよう！';
+      } else if (state.sessions.length === 0) {
+        msgEl.textContent = '今日は何から進める？スタートで一緒に育てよう！';
+      } else {
+        msgEl.textContent = 'ナイス積み上げ！次の作業もマイペースにいこう〜';
+      }
+
+      // Streak & Daily Goal
+      const streak = computeStreakDays();
+      document.getElementById('streak-text').textContent = `${streak}日連続`;
+
+      const goalInput = document.getElementById('daily-goal-min');
+      if (Number(goalInput.value) !== state.dailyGoalMin) {
+        goalInput.value = state.dailyGoalMin;
+      }
+      const todayKey = getLocalDateKey(new Date());
+      const todaySec = getSessionsForDate(todayKey).reduce((sum, s) => sum + s.durationSec, 0);
+      const todayMin = Math.round(todaySec / 60);
+      const pct = state.dailyGoalMin > 0 ? Math.min(100, Math.round((todayMin / state.dailyGoalMin) * 100)) : 0;
+      document.getElementById('goal-progress-label').textContent = `${todayMin}分 / ${state.dailyGoalMin}分`;
+      document.getElementById('goal-progress-pct').textContent = `${pct}%`;
+      document.getElementById('goal-progress-bar').style.width = `${pct}%`;
+
+      // Achievements Mini Preview
+      const mini = document.getElementById('achievements-mini');
+      mini.innerHTML = '';
+      ACHIEVEMENTS.forEach(a => {
+        const unlocked = state.unlockedBadges.includes(a.id);
+        const badge = document.createElement('span');
+        badge.className = `w-7 h-7 rounded-lg flex items-center justify-center text-sm border transition ${
+          unlocked ? 'bg-amber-50 border-amber-200 shadow-2xs' : 'bg-slate-50 border-slate-200 opacity-35 grayscale'
+        }`;
+        badge.title = `${a.name}：${a.desc}${unlocked ? '（解除済み）' : '（未解除）'}`;
+        badge.textContent = a.icon;
+        mini.appendChild(badge);
+      });
+      document.getElementById('achievements-count').textContent = `${state.unlockedBadges.length} / ${ACHIEVEMENTS.length} 解除済み`;
+
+      const extrasPanel = document.getElementById('extras-panel');
+      const chevron = document.getElementById('extras-chevron');
+      const toggleLabel = document.getElementById('extras-toggle-label');
+      const compactSummary = document.getElementById('extras-compact-summary');
+      if (state.showExtras) {
+        extrasPanel.classList.remove('hidden');
+        extrasPanel.classList.add('grid');
+        chevron.textContent = '▾';
+        toggleLabel.textContent = 'パートナー・連続記録・実績（隠す）';
+        compactSummary.classList.add('hidden');
+      } else {
+        extrasPanel.classList.add('hidden');
+        extrasPanel.classList.remove('grid');
+        chevron.textContent = '▸';
+        toggleLabel.textContent = 'パートナー・連続記録・実績（表示する）';
+        compactSummary.textContent = `${stage.avatar}${starCount > 0 ? '★' + starCount : ''} ${streak}日連続 · 🏆 ${state.unlockedBadges.length}/${ACHIEVEMENTS.length}`;
+        compactSummary.classList.remove('hidden');
+      }
+    }
+
+    function applyTheme() {
+      if (state.theme === 'light') {
+        document.body.removeAttribute('data-theme');
+      } else {
+        document.body.setAttribute('data-theme', state.theme);
+      }
+      const sel = document.getElementById('theme-select');
+      if (sel && sel.value !== state.theme) {
+        sel.value = state.theme;
+      }
+    }
+
+    function renderSoundButton() {
+      const icon = document.getElementById('sound-icon');
+      const label = document.getElementById('sound-label');
+      icon.textContent = state.soundEnabled ? '🔔' : '🔕';
+      label.textContent = state.soundEnabled ? '通知音 ON' : '通知音 OFF';
+    }
+
+    function renderAll() {
+      applyTheme();
+      renderMotivationSection();
+      renderTimerUI();
+      renderCategories();
+      renderKPIsAndTimeline();
+      renderSessionList();
+      renderSoundButton();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function exportCSV() {
+      if (state.sessions.length === 0) {
+        showToast('出力する作業ログがありません');
+        return;
+      }
+      const header = ['日付', '開始時刻', '終了時刻', 'カテゴリ', '作業メモ', '作業時間(秒)', '作業時間(分)'];
+      const rows = state.sessions.map(s => {
+        const start = new Date(s.startIso);
+        const end = new Date(s.endIso);
+        const dateStr = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`;
+        const tOpts = { hour: '2-digit', minute: '2-digit', second: '2-digit' };
+        return [
+          dateStr,
+          start.toLocaleTimeString('ja-JP', tOpts),
+          end.toLocaleTimeString('ja-JP', tOpts),
+          `"${String(s.categoryName).replace(/"/g, '""')}"`,
+          `"${String(s.memo).replace(/"/g, '""')}"`,
+          s.durationSec,
+          (s.durationSec / 60).toFixed(1)
+        ].join(',');
+      });
+      const csv = '\uFEFF' + [header.join(','), ...rows].join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `work_log_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSVファイルをダウンロードしました');
+    }
+
+    function bindEvents() {
+      document.getElementById('mode-stopwatch').addEventListener('click', () => {
+        if (state.isRunning) pauseTimer();
+        state.mode = 'stopwatch';
+        document.getElementById('mode-stopwatch').classList.add('tab-active');
+        document.getElementById('mode-stopwatch').classList.remove('text-slate-600');
+        document.getElementById('mode-pomodoro').classList.remove('tab-active');
+        document.getElementById('mode-pomodoro').classList.add('text-slate-600');
+        document.getElementById('pomodoro-settings').classList.add('hidden');
+        document.getElementById('pomodoro-settings').classList.remove('flex');
+        resetTimer();
+      });
+
+      document.getElementById('mode-pomodoro').addEventListener('click', () => {
+        if (state.isRunning) pauseTimer();
+        state.mode = 'pomodoro';
+        document.getElementById('mode-pomodoro').classList.add('tab-active');
+        document.getElementById('mode-pomodoro').classList.remove('text-slate-600');
+        document.getElementById('mode-stopwatch').classList.remove('tab-active');
+        document.getElementById('mode-stopwatch').classList.add('text-slate-600');
+        document.getElementById('pomodoro-settings').classList.remove('hidden');
+        document.getElementById('pomodoro-settings').classList.add('flex');
+        resetTimer();
+      });
+
+      document.getElementById('pomo-work-min').addEventListener('change', (e) => {
+        const val = Math.max(1, Math.min(120, Number(e.target.value) || 25));
+        e.target.value = val;
+        state.pomoWorkMin = val;
+        if (!state.isRunning && state.pomoPhase === 'work') {
+          state.pomoRemainingSec = val * 60;
+          renderTimerUI();
+        }
+      });
+
+      document.getElementById('pomo-break-min').addEventListener('change', (e) => {
+        const val = Math.max(1, Math.min(60, Number(e.target.value) || 5));
+        e.target.value = val;
+        state.pomoBreakMin = val;
+        if (!state.isRunning && state.pomoPhase === 'break') {
+          state.pomoRemainingSec = val * 60;
+          renderTimerUI();
+        }
+      });
+
+      document.getElementById('task-memo').addEventListener('input', renderTimerUI);
+
+      document.getElementById('btn-start-pause').addEventListener('click', () => {
+        if (state.isRunning) pauseTimer();
+        else startTimer();
+      });
+
+      document.getElementById('btn-finish').addEventListener('click', () => {
+        recordCurrentSession(false);
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', resetTimer);
+
+      document.getElementById('theme-select').addEventListener('change', (e) => {
+        state.theme = e.target.value;
+        saveState();
+        applyTheme();
+      });
+
+      document.getElementById('btn-sound-toggle').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        saveState();
+        renderSoundButton();
+      });
+
+      document.getElementById('period-filter').addEventListener('change', (e) => {
+        state.periodFilter = e.target.value;
+        renderSessionList();
+      });
+
+      function shiftSelectedDate(deltaDays) {
+        const [y, m, d] = state.selectedDate.split('-').map(Number);
+        const dt = new Date(y, m - 1, d + deltaDays);
+        state.selectedDate = getLocalDateKey(dt);
+        renderKPIsAndTimeline();
+        renderSessionList();
+      }
+
+      document.getElementById('timeline-date').addEventListener('change', (e) => {
+        if (e.target.value) {
+          state.selectedDate = e.target.value;
+          renderKPIsAndTimeline();
+          renderSessionList();
+        }
+      });
+      document.getElementById('btn-prev-day').addEventListener('click', () => shiftSelectedDate(-1));
+      document.getElementById('btn-next-day').addEventListener('click', () => shiftSelectedDate(1));
+      document.getElementById('btn-today-day').addEventListener('click', () => {
+        state.selectedDate = getLocalDateKey(new Date());
+        renderKPIsAndTimeline();
+        renderSessionList();
+      });
+
+      document.getElementById('view-day').addEventListener('click', () => switchViewMode('day'));
+      document.getElementById('view-month').addEventListener('click', () => switchViewMode('month'));
+
+      function shiftSelectedMonth(deltaMonths) {
+        const [y, m] = state.selectedMonth.split('-').map(Number);
+        const dt = new Date(y, m - 1 + deltaMonths, 1);
+        state.selectedMonth = getLocalMonthKey(dt);
+        renderKPIsAndTimeline();
+        if (state.periodFilter === 'month') renderSessionList();
+      }
+
+      document.getElementById('timeline-month').addEventListener('change', (e) => {
+        if (e.target.value) {
+          state.selectedMonth = e.target.value;
+          renderKPIsAndTimeline();
+          if (state.periodFilter === 'month') renderSessionList();
+        }
+      });
+      document.getElementById('btn-prev-month').addEventListener('click', () => shiftSelectedMonth(-1));
+      document.getElementById('btn-next-month').addEventListener('click', () => shiftSelectedMonth(1));
+      document.getElementById('btn-this-month').addEventListener('click', () => {
+        state.selectedMonth = getLocalMonthKey(new Date());
+        renderKPIsAndTimeline();
+        if (state.periodFilter === 'month') renderSessionList();
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+
+      document.getElementById('btn-load-sample').addEventListener('click', () => {
+        const now = Date.now();
+        const samples = [
+          { cat: state.categories[0], memo: '構成・台本ドラフト作成', min: 45, agoMin: 180 },
+          { cat: state.categories[1] || state.categories[0], memo: 'カット編集・テロップ入れ', min: 65, agoMin: 110 },
+          { cat: state.categories[2] || state.categories[0], memo: '投稿キャプション作成', min: 20, agoMin: 40 }
+        ];
+        samples.forEach((item, idx) => {
+          const endMs = now - item.agoMin * 60000;
+          const startMs = endMs - item.min * 60000;
+          state.sessions.unshift({
+            id: 'sample-' + now + '-' + idx,
+            categoryId: item.cat.id,
+            categoryName: item.cat.name,
+            color: item.cat.color,
+            memo: item.memo,
+            durationSec: item.min * 60,
+            startIso: new Date(startMs).toISOString(),
+            endIso: new Date(endMs).toISOString()
+          });
+        });
+        saveState();
+        evaluateAchievementsAndCelebrate(false);
+        renderAll();
+        showToast('サンプルデータを3件追加しました');
+      });
+
+      const catModal = document.getElementById('modal-category');
+      const colorPicker = document.getElementById('color-picker');
+      function renderColorPicker() {
+        colorPicker.innerHTML = '';
+        COLOR_PALETTE.forEach(c => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-7 h-7 rounded-full border-2 transition ${state.selectedColor === c ? 'border-slate-900 scale-110' : 'border-transparent'}`;
+          btn.style.backgroundColor = c;
+          btn.addEventListener('click', () => {
+            state.selectedColor = c;
+            renderColorPicker();
+          });
+          colorPicker.appendChild(btn);
+        });
+      }
+
+      document.getElementById('btn-open-cat-modal').addEventListener('click', () => {
+        document.getElementById('new-cat-name').value = '';
+        renderColorPicker();
+        catModal.classList.remove('hidden');
+        catModal.classList.add('flex');
+      });
+
+      function closeCatModal() {
+        catModal.classList.add('hidden');
+        catModal.classList.remove('flex');
+      }
+      document.getElementById('btn-close-cat-modal').addEventListener('click', closeCatModal);
+      document.getElementById('btn-cancel-cat').addEventListener('click', closeCatModal);
+
+      document.getElementById('btn-save-cat').addEventListener('click', () => {
+        const name = document.getElementById('new-cat-name').value.trim();
+        if (!name) {
+          showToast('カテゴリ名を入力してください');
+          return;
+        }
+        const newCat = {
+          id: 'cat-' + Date.now(),
+          name,
+          color: state.selectedColor
+        };
+        state.categories.push(newCat);
+        state.selectedCatId = newCat.id;
+        saveState();
+        closeCatModal();
+        renderAll();
+        showToast(`カテゴリ「${name}」を追加しました`);
+      });
+
+      const manageModal = document.getElementById('modal-manage-cats');
+      let draftCategories = [];
+
+      function renderManageCatsList() {
+        const container = document.getElementById('manage-cats-list');
+        container.innerHTML = '';
+        draftCategories.forEach((cat, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-2';
+
+          const colorBtn = document.createElement('button');
+          colorBtn.type = 'button';
+          colorBtn.className = 'w-7 h-7 rounded-full shrink-0 border border-slate-200 transition hover:scale-105';
+          colorBtn.style.backgroundColor = cat.color;
+          colorBtn.title = 'クリックで色を変更';
+          colorBtn.addEventListener('click', () => {
+            const curIdx = COLOR_PALETTE.indexOf(cat.color);
+            cat.color = COLOR_PALETTE[(curIdx + 1) % COLOR_PALETTE.length];
+            colorBtn.style.backgroundColor = cat.color;
+          });
+
+          const nameInput = document.createElement('input');
+          nameInput.type = 'text';
+          nameInput.value = cat.name;
+          nameInput.className = 'flex-1 px-3 py-1.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30';
+          nameInput.addEventListener('input', (e) => {
+            cat.name = e.target.value;
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.textContent = '削除';
+          delBtn.disabled = draftCategories.length <= 1;
+          delBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 disabled:opacity-30 disabled:pointer-events-none transition';
+          delBtn.addEventListener('click', () => {
+            if (draftCategories.length <= 1) return;
+            draftCategories.splice(idx, 1);
+            renderManageCatsList();
+          });
+
+          row.appendChild(colorBtn);
+          row.appendChild(nameInput);
+          row.appendChild(delBtn);
+          container.appendChild(row);
+        });
+      }
+
+      document.getElementById('btn-manage-cats').addEventListener('click', () => {
+        draftCategories = state.categories.map(c => ({ ...c }));
+        renderManageCatsList();
+        manageModal.classList.remove('hidden');
+        manageModal.classList.add('flex');
+      });
+
+      function closeManageModal() {
+        manageModal.classList.add('hidden');
+        manageModal.classList.remove('flex');
+      }
+      document.getElementById('btn-close-manage-cats').addEventListener('click', closeManageModal);
+      document.getElementById('btn-cancel-manage-cats').addEventListener('click', closeManageModal);
+
+      document.getElementById('btn-save-manage-cats').addEventListener('click', () => {
+        const cleaned = draftCategories
+          .map(c => ({ ...c, name: c.name.trim() }))
+          .filter(c => c.name.length > 0);
+        if (cleaned.length === 0) {
+          showToast('カテゴリを1つ以上残してください');
+          return;
+        }
+        state.categories = cleaned;
+        if (!state.categories.some(c => c.id === state.selectedCatId)) {
+          state.selectedCatId = state.categories[0].id;
+        }
+        const catMap = Object.fromEntries(state.categories.map(c => [c.id, c]));
+        state.sessions.forEach(s => {
+          if (catMap[s.categoryId]) {
+            s.categoryName = catMap[s.categoryId].name;
+            s.color = catMap[s.categoryId].color;
+          }
+        });
+        saveState();
+        closeManageModal();
+        renderAll();
+        showToast('カテゴリを更新しました');
+      });
+
+      const manualModal = document.getElementById('modal-manual');
+      document.getElementById('btn-open-manual').addEventListener('click', () => {
+        const sel = document.getElementById('manual-cat');
+        sel.innerHTML = state.categories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+        sel.value = state.selectedCatId;
+        const now = new Date();
+        const defStart = new Date(now.getTime() - 30 * 60000);
+        document.getElementById('manual-start-time').value = `${String(defStart.getHours()).padStart(2, '0')}:${String(defStart.getMinutes()).padStart(2, '0')}`;
+        document.getElementById('manual-minutes').value = 30;
+        document.getElementById('manual-memo').value = '';
+        manualModal.classList.remove('hidden');
+        manualModal.classList.add('flex');
+      });
+
+      function closeManualModal() {
+        manualModal.classList.add('hidden');
+        manualModal.classList.remove('flex');
+      }
+      document.getElementById('btn-close-manual').addEventListener('click', closeManualModal);
+      document.getElementById('btn-cancel-manual').addEventListener('click', closeManualModal);
+
+      document.getElementById('btn-save-manual').addEventListener('click', () => {
+        const catId = document.getElementById('manual-cat').value;
+        const mins = Math.max(1, Math.min(1440, Number(document.getElementById('manual-minutes').value) || 0));
+        const memo = document.getElementById('manual-memo').value.trim();
+        const startTimeVal = document.getElementById('manual-start-time').value;
+        const cat = state.categories.find(c => c.id === catId) || state.categories[0];
+        let startMs;
+        if (startTimeVal) {
+          const [y, m, d] = state.selectedDate.split('-').map(Number);
+          const [hh, mm] = startTimeVal.split(':').map(Number);
+          startMs = new Date(y, m - 1, d, hh, mm, 0, 0).getTime();
+        } else {
+          startMs = Date.now() - mins * 60000;
+        }
+        const endMs = startMs + mins * 60000;
+        state.sessions.unshift({
+          id: 'manual-' + Date.now(),
+          categoryId: cat.id,
+          categoryName: cat.name,
+          color: cat.color,
+          memo: memo || cat.name,
+          durationSec: mins * 60,
+          startIso: new Date(startMs).toISOString(),
+          endIso: new Date(endMs).toISOString()
+        });
+        saveState();
+        closeManualModal();
+        evaluateAchievementsAndCelebrate(true);
+        renderAll();
+        showToast(`「${cat.name}」を${mins}分で記録しました`);
+      });
+
+      const confirmModal = document.getElementById('modal-confirm');
+      document.getElementById('btn-clear-all').addEventListener('click', () => {
+        if (state.sessions.length === 0) {
+          showToast('削除するログがありません');
+          return;
+        }
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
+      });
+      function closeConfirmModal() {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+      }
+      document.getElementById('btn-cancel-confirm').addEventListener('click', closeConfirmModal);
+      document.getElementById('btn-exec-clear').addEventListener('click', () => {
+        state.sessions = [];
+        saveState();
+        closeConfirmModal();
+        renderAll();
+        showToast('すべての作業ログを削除しました');
+      });
+      const POKE_LINES = [
+        'コツコツが一番強いよ！',
+        '1分でも記録すればえらい！',
+        '今日もいいリズムだね✨',
+        '無理しすぎず、水分もとってね〜',
+        '積み上げた時間ぜんぶ自分の力になるよ！'
+      ];
+      document.getElementById('partner-type-select').addEventListener('change', (e) => {
+        state.partnerType = e.target.value;
+        saveState();
+        renderMotivationSection();
+      });
+
+      document.getElementById('btn-toggle-extras').addEventListener('click', () => {
+        state.showExtras = !state.showExtras;
+        saveState();
+        renderMotivationSection();
+      });
+
+      document.getElementById('btn-partner-poke').addEventListener('click', () => {
+        const line = POKE_LINES[Math.floor(Math.random() * POKE_LINES.length)];
+        renderMotivationSection(line);
+      });
+
+      document.getElementById('daily-goal-min').addEventListener('change', (e) => {
+        const val = Math.max(10, Math.min(720, Number(e.target.value) || 120));
+        e.target.value = val;
+        state.dailyGoalMin = val;
+        saveState();
+        evaluateAchievementsAndCelebrate(false);
+        renderMotivationSection();
+      });
+
+      const achModal = document.getElementById('modal-achievements');
+      document.getElementById('btn-open-achievements').addEventListener('click', () => {
+        const list = document.getElementById('achievements-full-list');
+        list.innerHTML = ACHIEVEMENTS.map(a => {
+          const unlocked = state.unlockedBadges.includes(a.id);
+          return `
+            <div class="p-3 rounded-xl border flex items-center gap-3 ${unlocked ? 'bg-amber-50/70 border-amber-200' : 'bg-slate-50 border-slate-200 opacity-60'}">
+              <div class="text-2xl ${unlocked ? '' : 'grayscale'}">${a.icon}</div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900">${escapeHtml(a.name)} ${unlocked ? '✅' : ''}</div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(a.desc)}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        achModal.classList.remove('hidden');
+        achModal.classList.add('flex');
+      });
+      function closeAchModal() {
+        achModal.classList.add('hidden');
+        achModal.classList.remove('flex');
+      }
+      document.getElementById('btn-close-achievements').addEventListener('click', closeAchModal);
+      document.getElementById('btn-ok-achievements').addEventListener('click', closeAchModal);
+      const syncModal = document.getElementById('modal-sync');
+      document.getElementById('btn-open-sync').addEventListener('click', () => {
+        document.getElementById('sync-room-id').value = syncState.roomId || '';
+        document.getElementById('sync-firebase-config').value = syncState.config ? JSON.stringify(syncState.config, null, 2) : '';
+        updateSyncUI(syncState.status === 'connected' ? `同期ID「${syncState.roomId}」に接続中` : '');
+        syncModal.classList.remove('hidden');
+        syncModal.classList.add('flex');
+      });
+
+      function closeSyncModal() {
+        syncModal.classList.add('hidden');
+        syncModal.classList.remove('flex');
+      }
+      document.getElementById('btn-close-sync').addEventListener('click', closeSyncModal);
+      document.getElementById('btn-cancel-sync').addEventListener('click', closeSyncModal);
+
+      document.getElementById('btn-save-sync').addEventListener('click', async () => {
+        const roomId = document.getElementById('sync-room-id').value.trim();
+        const rawConfig = document.getElementById('sync-firebase-config').value;
+        if (!roomId) {
+          showToast('同期IDを入力してください');
+          return;
+        }
+        let parsedConfig = null;
+        try {
+          parsedConfig = parseFirebaseConfigInput(rawConfig);
+        } catch (e) {
+          parsedConfig = null;
+        }
+        if (!parsedConfig || !parsedConfig.apiKey || !parsedConfig.projectId) {
+          updateSyncUI('Firebase設定の形式が正しくありません（apiKey と projectId が必要です）');
+          return;
+        }
+        syncState.config = parsedConfig;
+        syncState.roomId = roomId;
+        saveSyncSettings();
+        await connectFirebaseSync();
+        if (syncState.status === 'connected') {
+          showToast('クラウド同期を開始しました');
+          closeSyncModal();
+        }
+      });
+
+      document.getElementById('btn-disconnect-sync').addEventListener('click', () => {
+        if (syncState.unsubscribe) {
+          syncState.unsubscribe();
+          syncState.unsubscribe = null;
+        }
+        syncState.config = null;
+        syncState.roomId = '';
+        syncState.db = null;
+        syncState.status = 'disconnected';
+        saveSyncSettings();
+        updateSyncUI('同期を解除しました');
+        closeSyncModal();
+        showToast('クラウド同期を解除しました');
+      });
+    }
+
+    loadState();
+    loadSyncSettings();
+    evaluateAchievementsAndCelebrate(false);
+    bindEvents();
+    renderAll();
+    updateSyncUI();
+    if (syncState.config && syncState.roomId) {
+      connectFirebaseSync();
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
