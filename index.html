@@ -256,29 +256,26 @@
   </style>
 </head>
 <body class="min-h-screen antialiased">
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-9 space-y-6">
     <!-- Header -->
     <header class="flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl theme-accent-bg flex items-center justify-center shadow-sm">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <div class="w-9 h-9 rounded-full theme-accent-bg flex items-center justify-center shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <circle cx="12" cy="13" r="8"></circle>
             <path d="M12 9v4l2.5 2.5"></path>
             <path d="M9 2h6"></path>
           </svg>
         </div>
-        <div>
-          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">作業時間トラッカー</h1>
-          <p class="text-xs sm:text-sm text-slate-500">カテゴリ別に作業時間を記録・集計</p>
-        </div>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">Work Timer</h1>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button id="btn-open-sync" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition" title="PC・スマホ同期設定">
+        <button id="btn-open-sync" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200/90 text-slate-700 hover:bg-slate-50 transition" title="PC・スマホ同期設定">
           <span id="sync-dot" class="w-2 h-2 rounded-full bg-slate-300"></span>
           <span id="sync-label">☁️ 同期設定</span>
         </button>
-        <select id="theme-select" class="px-2.5 py-2 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 focus:outline-none" title="デザインテーマ">
+        <select id="theme-select" class="px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200/90 text-slate-700 focus:outline-none cursor-pointer" title="デザインテーマ">
           <option value="light">🎨 標準（ライト）</option>
           <option value="neon">⚡ 黒×ネオン</option>
           <option value="dark">🌙 ダーク</option>
@@ -288,15 +285,15 @@
           <option value="sakura">🌸 さくら</option>
           <option value="retro">🕹️ レトロ</option>
         </select>
-        <button id="btn-sound-toggle" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition" title="通知音のオン/オフ">
+        <button id="btn-sound-toggle" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200/90 text-slate-700 hover:bg-slate-50 transition" title="通知音のオン/オフ">
           <span id="sound-icon">🔔</span>
-          <span id="sound-label">通知音 ON</span>
+          <span id="sound-label">ON</span>
         </button>
-        <button id="btn-open-manual" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
-          <span>＋ 手動で記録</span>
+        <button id="btn-open-manual" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200/90 text-slate-700 hover:bg-slate-50 transition">
+          <span>＋ 手動記録</span>
         </button>
-        <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-slate-900 text-white hover:bg-slate-800 transition">
-          <span>CSV出力</span>
+        <button id="btn-pip" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200/90 text-slate-700 hover:bg-slate-50 transition" title="作業中も最前面に浮かべる小窓表示">
+          <span>🗖 小窓</span>
         </button>
       </div>
     </header>
@@ -304,12 +301,12 @@
     <!-- Main Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <!-- Left: Timer Card -->
-      <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 flex flex-col justify-between space-y-6">
+      <section class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/80 shadow-[0_4px_24px_-6px_rgba(15,23,42,0.06)] p-6 sm:p-7 flex flex-col justify-between space-y-6">
         <!-- Mode Switcher & Status -->
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="inline-flex p-1 rounded-xl bg-slate-100" role="tablist">
-            <button id="mode-stopwatch" type="button" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition tab-active">ストップウォッチ</button>
-            <button id="mode-pomodoro" type="button" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition">ポモドーロ</button>
+          <div class="inline-flex p-1 rounded-full bg-slate-100" role="tablist">
+            <button id="mode-stopwatch" type="button" class="px-4 py-1.5 rounded-full text-xs font-medium transition tab-active">ストップウォッチ</button>
+            <button id="mode-pomodoro" type="button" class="px-4 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition">ポモドーロ</button>
           </div>
 
           <div id="pomodoro-settings" class="hidden items-center gap-2 text-xs text-slate-600">
@@ -332,7 +329,7 @@
             <span id="status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
             <span id="status-text">待機中</span>
           </div>
-          <div id="timer-display" class="font-mono-timer text-5xl sm:text-6xl font-bold tracking-tight text-slate-900 py-2">
+          <div id="timer-display" class="font-mono-timer text-5xl sm:text-7xl font-semibold tracking-tight text-slate-900 py-2">
             00:00:00
           </div>
           <p id="active-task-preview" class="text-xs sm:text-sm text-slate-500 min-h-[1.25rem]">カテゴリを選んでスタートしてください</p>
@@ -358,14 +355,14 @@
         </div>
 
         <!-- Action Buttons -->
-        <div class="flex flex-wrap items-center gap-3 pt-2">
-          <button id="btn-start-pause" type="button" class="flex-1 min-w-[140px] py-3 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+        <div class="flex flex-wrap items-center gap-2.5 pt-2">
+          <button id="btn-start-pause" type="button" class="flex-1 min-w-[140px] py-3.5 px-6 rounded-full theme-accent-bg font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
             <span id="start-pause-label">スタート</span>
           </button>
-          <button id="btn-finish" type="button" disabled class="py-3 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-semibold text-sm transition">
+          <button id="btn-finish" type="button" disabled class="py-3.5 px-5 rounded-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-100 disabled:text-slate-400 text-white font-semibold text-sm transition">
             完了して記録
           </button>
-          <button id="btn-reset" type="button" disabled class="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-50 text-slate-700 font-medium text-sm transition">
+          <button id="btn-reset" type="button" disabled class="py-3.5 px-4 rounded-full bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-600 font-medium text-sm transition">
             リセット
           </button>
         </div>
@@ -375,12 +372,12 @@
       <section class="lg:col-span-5 flex flex-col gap-6">
         <!-- KPI Cards -->
         <div class="grid grid-cols-2 gap-4">
-          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">
+          <div class="bg-white rounded-3xl border border-slate-200/80 shadow-[0_4px_24px_-6px_rgba(15,23,42,0.06)] p-5">
             <p class="text-xs font-medium text-slate-500">今日の合計</p>
             <p id="kpi-today-total" class="text-2xl font-bold text-slate-900 mt-1 font-mono-timer">0時間00分</p>
             <p id="kpi-today-count" class="text-xs text-slate-400 mt-1">0件の記録</p>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">
+          <div class="bg-white rounded-3xl border border-slate-200/80 shadow-[0_4px_24px_-6px_rgba(15,23,42,0.06)] p-5">
             <p id="kpi-selected-label" class="text-xs font-medium text-slate-500">選択日の合計</p>
             <p id="kpi-period-total" class="text-2xl font-bold text-slate-900 mt-1 font-mono-timer">0時間00分</p>
             <p id="kpi-top-cat" class="text-xs text-slate-400 mt-1 truncate">最多: -</p>
@@ -388,7 +385,7 @@
         </div>
 
         <!-- Timeline & Monthly Card -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex-1 flex flex-col space-y-3">
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-[0_4px_24px_-6px_rgba(15,23,42,0.06)] p-5 sm:p-6 flex-1 flex flex-col space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="inline-flex p-1 rounded-xl bg-slate-100" role="tablist">
               <button id="view-day" type="button" class="px-3 py-1 rounded-lg text-xs font-medium transition tab-active">1日タイムライン</button>
@@ -452,7 +449,7 @@
     </div>
 
     <!-- Session History -->
-    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-4">
+    <section class="bg-white rounded-3xl border border-slate-200/80 shadow-[0_4px_24px_-6px_rgba(15,23,42,0.06)] p-5 sm:p-6 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-bold text-slate-900">作業ログ</h2>
@@ -466,10 +463,13 @@
             <option value="week">今週（7日間）</option>
             <option value="all">すべて</option>
           </select>
-          <button id="btn-load-sample" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">
-            サンプルデータで試す
+          <button id="btn-export-csv" type="button" class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            CSV出力
           </button>
-          <button id="btn-clear-all" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 transition">
+          <button id="btn-load-sample" type="button" class="px-3 py-1.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">
+            サンプル追加
+          </button>
+          <button id="btn-clear-all" type="button" class="px-3 py-1.5 rounded-full text-xs font-medium text-rose-600 hover:bg-rose-50 transition">
             全削除
           </button>
         </div>
@@ -1004,6 +1004,85 @@
       pushStateToFirestore();
     }
 
+    const ACTIVE_TIMER_KEY = 'work_timer_active_v1';
+
+    function saveActiveTimerState() {
+      try {
+        if (!state.isRunning && state.elapsedSec === 0) {
+          localStorage.removeItem(ACTIVE_TIMER_KEY);
+          return;
+        }
+        const memoEl = document.getElementById('task-memo');
+        localStorage.setItem(ACTIVE_TIMER_KEY, JSON.stringify({
+          isRunning: state.isRunning,
+          mode: state.mode,
+          pomoPhase: state.pomoPhase,
+          pomoWorkMin: state.pomoWorkMin,
+          pomoBreakMin: state.pomoBreakMin,
+          elapsedSec: state.elapsedSec,
+          pomoRemainingSec: state.pomoRemainingSec,
+          savedAtMs: Date.now(),
+          sessionStartIso: state.sessionStartIso,
+          selectedCatId: state.selectedCatId,
+          memo: memoEl ? memoEl.value : ''
+        }));
+      } catch (e) {}
+    }
+
+    function restoreActiveTimerState() {
+      try {
+        const raw = localStorage.getItem(ACTIVE_TIMER_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (!saved) return;
+
+        state.mode = saved.mode === 'pomodoro' ? 'pomodoro' : 'stopwatch';
+        state.pomoPhase = saved.pomoPhase === 'break' ? 'break' : 'work';
+        state.pomoWorkMin = Number(saved.pomoWorkMin) || 25;
+        state.pomoBreakMin = Number(saved.pomoBreakMin) || 5;
+        state.sessionStartIso = saved.sessionStartIso || null;
+        if (saved.selectedCatId && state.categories.some(c => c.id === saved.selectedCatId)) {
+          state.selectedCatId = saved.selectedCatId;
+        }
+        const memoEl = document.getElementById('task-memo');
+        if (memoEl && typeof saved.memo === 'string') {
+          memoEl.value = saved.memo;
+        }
+
+        // Sync mode tabs UI
+        if (state.mode === 'pomodoro') {
+          document.getElementById('mode-pomodoro').classList.add('tab-active');
+          document.getElementById('mode-pomodoro').classList.remove('text-slate-600');
+          document.getElementById('mode-stopwatch').classList.remove('tab-active');
+          document.getElementById('mode-stopwatch').classList.add('text-slate-600');
+          document.getElementById('pomodoro-settings').classList.remove('hidden');
+          document.getElementById('pomodoro-settings').classList.add('flex');
+          document.getElementById('pomo-work-min').value = state.pomoWorkMin;
+          document.getElementById('pomo-break-min').value = state.pomoBreakMin;
+        }
+
+        const offlineDeltaSec = saved.isRunning && saved.savedAtMs
+          ? Math.max(0, Math.floor((Date.now() - saved.savedAtMs) / 1000))
+          : 0;
+
+        if (state.mode === 'stopwatch') {
+          state.elapsedSec = (Number(saved.elapsedSec) || 0) + offlineDeltaSec;
+        } else {
+          const prevRem = Number(saved.pomoRemainingSec) || (state.pomoWorkMin * 60);
+          state.pomoRemainingSec = Math.max(0, prevRem - offlineDeltaSec);
+          if (state.pomoPhase === 'work') {
+            state.elapsedSec = (Number(saved.elapsedSec) || 0) + Math.min(offlineDeltaSec, prevRem);
+          } else {
+            state.elapsedSec = Number(saved.elapsedSec) || 0;
+          }
+        }
+
+        if (saved.isRunning) {
+          startTimer();
+        }
+      } catch (e) {}
+    }
+
     function playChime() {
       if (!state.soundEnabled) return;
       try {
@@ -1074,6 +1153,7 @@
       }
       clearInterval(state.intervalId);
       state.intervalId = setInterval(onTick, 250);
+      saveActiveTimerState();
       renderTimerUI();
       renderMotivationSection();
     }
@@ -1084,6 +1164,7 @@
       state.isRunning = false;
       clearInterval(state.intervalId);
       state.intervalId = null;
+      saveActiveTimerState();
       renderTimerUI();
       renderMotivationSection();
     }
@@ -1096,6 +1177,7 @@
       state.pomoPhase = 'work';
       state.pomoRemainingSec = state.pomoWorkMin * 60;
       state.sessionStartIso = null;
+      saveActiveTimerState();
       renderTimerUI();
     }
 
@@ -1201,6 +1283,149 @@
       });
     }
 
+    const pipState = {
+      docWindow: null,
+      video: null,
+      canvas: null,
+      stream: null
+    };
+
+    function updatePipView(secToShow, cat, memo) {
+      // Update Document PiP window (PC Chrome / Edge)
+      if (pipState.docWindow && !pipState.docWindow.closed) {
+        const d = pipState.docWindow.document;
+        const tEl = d.getElementById('pip-time');
+        const cEl = d.getElementById('pip-cat');
+        const sBtn = d.getElementById('pip-start-pause');
+        const fBtn = d.getElementById('pip-finish');
+        if (tEl) tEl.textContent = formatHMS(secToShow);
+        if (cEl) cEl.textContent = cat ? (memo ? `${cat.name}｜${memo}` : cat.name) : '作業タイマー';
+        if (sBtn) sBtn.textContent = state.isRunning ? '一時停止' : (state.elapsedSec > 0 ? '再開' : 'スタート');
+        if (fBtn) fBtn.disabled = state.elapsedSec < 1;
+      }
+
+      // Update Video Canvas PiP (Android Chrome fallback)
+      if (pipState.canvas && pipState.video && document.pictureInPictureElement === pipState.video) {
+        const ctx = pipState.canvas.getContext('2d');
+        const w = pipState.canvas.width;
+        const h = pipState.canvas.height;
+        const isNeon = state.theme === 'neon';
+        ctx.fillStyle = isNeon ? '#05050a' : '#0f172a';
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle top accent bar
+        ctx.fillStyle = cat ? cat.color : '#4f46e5';
+        ctx.fillRect(0, 0, w, 8);
+
+        // Category & status
+        ctx.fillStyle = isNeon ? '#8be9fd' : '#94a3b8';
+        ctx.font = 'bold 18px sans-serif';
+        ctx.textAlign = 'center';
+        const label = cat ? (memo ? `${cat.name} - ${memo}` : cat.name) : 'Work Timer';
+        ctx.fillText(label.slice(0, 22), w / 2, 46);
+
+        // Timer digits
+        ctx.fillStyle = isNeon ? '#00f5d4' : '#ffffff';
+        ctx.font = 'bold 62px monospace';
+        ctx.fillText(formatHMS(secToShow), w / 2, 118);
+
+        // Status footer
+        ctx.fillStyle = state.isRunning ? '#34d399' : '#94a3b8';
+        ctx.font = '15px sans-serif';
+        ctx.fillText(state.isRunning ? '● 計測中' : '⏸ 停止中', w / 2, 156);
+      }
+    }
+
+    async function togglePictureInPicture() {
+      // If already open, close it
+      if (pipState.docWindow && !pipState.docWindow.closed) {
+        pipState.docWindow.close();
+        pipState.docWindow = null;
+        return;
+      }
+      if (document.pictureInPictureElement) {
+        try { await document.exitPictureInPicture(); } catch (e) {}
+        return;
+      }
+
+      // 1. Try Document PiP (PC Chrome / Edge)
+      if ('documentPictureInPicture' in window) {
+        try {
+          const pipWin = await window.documentPictureInPicture.requestWindow({ width: 290, height: 175 });
+          pipState.docWindow = pipWin;
+          const isDarkLike = ['dark', 'neon', 'ocean'].includes(state.theme);
+          const bg = state.theme === 'neon' ? '#05050a' : (isDarkLike ? '#0f172a' : '#ffffff');
+          const fg = state.theme === 'neon' ? '#00f5d4' : (isDarkLike ? '#f8fafc' : '#0f172a');
+          const sub = isDarkLike ? '#94a3b8' : '#64748b';
+
+          pipWin.document.body.style.cssText = `margin:0;padding:14px;font-family:sans-serif;background:${bg};color:${fg};display:flex;flex-direction:column;justify-content:space-between;height:100vh;box-sizing:border-box;`;
+          pipWin.document.body.innerHTML = `
+            <div id="pip-cat" style="font-size:12px;color:${sub};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;"></div>
+            <div id="pip-time" style="font-family:monospace;font-size:38px;font-weight:700;text-align:center;letter-spacing:1px;">00:00:00</div>
+            <div style="display:flex;gap:8px;justify-content:center;">
+              <button id="pip-start-pause" type="button" style="flex:1;padding:8px 10px;border:none;border-radius:999px;background:#4f46e5;color:#fff;font-size:12px;font-weight:600;cursor:pointer;">スタート</button>
+              <button id="pip-finish" type="button" style="padding:8px 12px;border:none;border-radius:999px;background:#10b981;color:#fff;font-size:12px;font-weight:600;cursor:pointer;">完了</button>
+            </div>
+          `;
+          pipWin.document.getElementById('pip-start-pause').addEventListener('click', () => {
+            if (state.isRunning) pauseTimer();
+            else startTimer();
+          });
+          pipWin.document.getElementById('pip-finish').addEventListener('click', () => {
+            recordCurrentSession(false);
+          });
+          pipWin.addEventListener('pagehide', () => {
+            pipState.docWindow = null;
+          });
+          renderTimerUI();
+          return;
+        } catch (e) {
+          // Fall through to video PiP if Document PiP fails
+        }
+      }
+
+      // 2. Fallback: Canvas -> Video PiP (works on Android Chrome too)
+      if (!('pictureInPictureEnabled' in document) || !document.pictureInPictureEnabled) {
+        showToast('このブラウザでは小窓（PiP）表示に対応していません');
+        return;
+      }
+
+      try {
+        if (!pipState.canvas) {
+          const canvas = document.createElement('canvas');
+          canvas.width = 360;
+          canvas.height = 180;
+          pipState.canvas = canvas;
+        }
+        if (!pipState.video) {
+          const video = document.createElement('video');
+          video.muted = true;
+          video.playsInline = true;
+          video.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;';
+          document.body.appendChild(video);
+          pipState.video = video;
+        }
+        const cat = state.categories.find(c => c.id === state.selectedCatId);
+        const memo = document.getElementById('task-memo').value.trim();
+        const secToShow = state.mode === 'stopwatch' ? state.elapsedSec : state.pomoRemainingSec;
+
+        // Draw first frame before captureStream
+        const ctx = pipState.canvas.getContext('2d');
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, 360, 180);
+
+        if (!pipState.stream && pipState.canvas.captureStream) {
+          pipState.stream = pipState.canvas.captureStream(2);
+          pipState.video.srcObject = pipState.stream;
+        }
+        await pipState.video.play();
+        await pipState.video.requestPictureInPicture();
+        updatePipView(secToShow, cat, memo);
+      } catch (err) {
+        showToast('小窓（PiP）を起動できませんでした（対応外ブラウザの可能性があります）');
+      }
+    }
+
     function renderTimerUI() {
       const display = document.getElementById('timer-display');
       const statusDot = document.getElementById('status-dot');
@@ -1220,12 +1445,12 @@
           ? (state.pomoPhase === 'work' ? '集中タイム計測中' : '休憩中')
           : '計測中';
         startPauseLabel.textContent = '一時停止';
-        btnStartPause.className = 'flex-1 min-w-[140px] py-3 px-5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2';
+        btnStartPause.className = 'flex-1 min-w-[140px] py-3.5 px-6 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2';
       } else {
         statusDot.className = 'w-2 h-2 rounded-full bg-slate-400';
         statusText.textContent = state.elapsedSec > 0 ? '一時停止中' : '待機中';
         startPauseLabel.textContent = state.elapsedSec > 0 ? '再開する' : 'スタート';
-        btnStartPause.className = 'flex-1 min-w-[140px] py-3 px-5 rounded-xl theme-accent-bg font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2';
+        btnStartPause.className = 'flex-1 min-w-[140px] py-3.5 px-6 rounded-full theme-accent-bg font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2';
       }
 
       btnFinish.disabled = state.elapsedSec < 1;
@@ -1236,6 +1461,7 @@
       if (cat) {
         preview.textContent = memo ? `${cat.name}：${memo}` : `選択中：${cat.name}`;
       }
+      updatePipView(secToShow, cat, memo);
     }
 
     function renderCategories() {
@@ -1245,7 +1471,7 @@
         const isSelected = cat.id === state.selectedCatId;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium border transition ${
+        btn.className = `inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${
           isSelected
             ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
             : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
@@ -1770,7 +1996,7 @@
       const icon = document.getElementById('sound-icon');
       const label = document.getElementById('sound-label');
       icon.textContent = state.soundEnabled ? '🔔' : '🔕';
-      label.textContent = state.soundEnabled ? '通知音 ON' : '通知音 OFF';
+      label.textContent = state.soundEnabled ? 'ON' : 'OFF';
     }
 
     function renderAll() {
@@ -1889,6 +2115,8 @@
         saveState();
         applyTheme();
       });
+
+      document.getElementById('btn-pip').addEventListener('click', togglePictureInPicture);
 
       document.getElementById('btn-sound-toggle').addEventListener('click', () => {
         state.soundEnabled = !state.soundEnabled;
@@ -2309,8 +2537,27 @@
     loadSyncSettings();
     evaluateAchievementsAndCelebrate(false);
     bindEvents();
+    restoreActiveTimerState();
     renderAll();
     updateSyncUI();
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && state.isRunning) {
+        onTick();
+        saveActiveTimerState();
+      }
+    });
+    window.addEventListener('pageshow', () => {
+      if (state.isRunning) {
+        onTick();
+        saveActiveTimerState();
+      }
+    });
+    window.addEventListener('pagehide', () => {
+      if (state.isRunning || state.elapsedSec > 0) {
+        saveActiveTimerState();
+      }
+    });
     if (syncState.config && syncState.roomId) {
       connectFirebaseSync();
     }
